@@ -24,13 +24,24 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 1. **Text contrast** 4.5:1 (3:1 for 24px+ or 18.66px+ bold) in light, dark, and with Increase Contrast. Use the `-ink` tokens for coloured small text (`--accent-ink`, `--signal-ink`), never the fill colours. `--ink-muted` is the lightest body text.
 2. **Glass is a surface, not a filter.** Keep glass opacity at or above 0.84 so dark content behind it can't pull text under 4.5:1. Tokens make glass solid under `prefers-contrast: more` and `prefers-reduced-transparency: reduce`. Don't hard-code rgba glass in components; use `--glass-bg`.
 3. **On a colour band**, darken behind white text (`rgba(0,0,0,.14)`); a white tint lowers contrast.
-4. **Tap targets** at least 44x44px (`--tap`). Decorative look-alike controls (traffic lights) are `aria-hidden`.
+4. **Tap targets** at least 44x44px (`--tap`). Prefer no decorative look-alike controls; if kept (traffic lights), they are `aria-hidden`.
 5. **Units**: `font-size` in rem, width breakpoints in em, so the browser text size scales the layout.
 6. **Hover** only inside `@media (hover: hover)`; touch devices get no sticky hover.
 7. **Focus**: visible `:focus-visible` ring (2px accent, 3px offset) on every control. Pair a sticky bar with `html { scroll-padding-top }`.
 8. **Toggles keep one name.** `aria-pressed` carries the state; only a decorative icon changes. Never change the label *and* `aria-pressed`. The theme button is the exception: no `aria-pressed`, its label names the action ("Switch to dark theme").
 9. **Carousels**: tabs have `aria-controls` to `role=tabpanel` slides; roving tabindex; Arrow/Home/End keys; auto-advance pauses on hover, focus and hidden tab (WCAG 2.2.2) and never runs with reduced motion.
 10. **Theme**: restore before first paint (inline script in `<head>`), suppress transitions for the swap frame (`html.qw-theme-switching`).
+
+## Polish (taste rules from quantumwolf.org)
+
+- No decorative chrome or robotic labels: no fake window dots, no "SPEC //" tags, no uppercase-mono captions. Sentence case.
+- No middle dots between items on screen (print only): use a thin divider or chips.
+- Negative numbers "− 60%" (minus + no-break space); never negative letter-spacing on big metrics.
+- Equal padding on all sides: short-text boxes `width: fit-content`.
+- Centre controls and option rows; spread sparse bars (facts, logos) across the full width.
+- Title bars stay on one line: drop the secondary part first, then stack. No wrapping mid-bar, no ellipsis.
+- Selector highlights are pill-rounded inside a pill track. Logos centred, never in a corner.
+- Carousels: one arrow at each edge; clicking the active tab pauses/resumes; ~12 s auto-advance.
 
 ## Phones: horizontal to vertical
 
