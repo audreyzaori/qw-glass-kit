@@ -2,7 +2,8 @@
    qwDock(root, { autoplayMs }) : tabs + slides + auto-advance toggle
    qwTheme(button)              : light/dark toggle that remembers the choice
    qwSwitch(group)              : segmented single-choice buttons
-   qwGlassBar(bar)              : stronger glass once the page scrolls */
+   qwGlassBar(bar)              : stronger glass once the page scrolls
+   qwMenu(toggle)               : phone menu: aria-expanded, Escape closes, link click closes */
 (function (global) {
   'use strict';
   const reduced = () => global.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,9 +82,10 @@
   };
 
   function qwSwitch(group, onChange) {
-    const items = [...group.querySelectorAll('button')];
-    items.forEach((b) => b.addEventListener('click', () => {
-      items.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    // Several groups can share a name (header + phone menu); they stay in sync by value.
+    const items = () => [...document.querySelectorAll(`[data-qw-switch="${group.dataset.qwSwitch}"] button`)];
+    group.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      items().forEach((o) => o.setAttribute('aria-pressed', String(o.value === b.value)));
       onChange?.(b.value || b.textContent.trim());
     }));
   }
@@ -94,5 +96,18 @@
     on();
   }
 
-  global.qwGlassKit = { qwDock, qwTheme, qwSwitch, qwGlassBar };
+  function qwMenu(toggle) {
+    const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+    const set = (open) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      if (open) menu.querySelector('a, button')?.focus();
+    };
+    toggle.addEventListener('click', () => set(menu.hidden));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); toggle.focus(); } });
+    set(false);
+  }
+
+  global.qwGlassKit = { qwDock, qwTheme, qwSwitch, qwGlassBar, qwMenu };
 })(window);

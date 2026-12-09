@@ -13,6 +13,7 @@ Glass UIs look great and read badly: translucent surfaces let dark content pull 
 - Every control is at least **44x44px**, with a visible focus ring.
 - Sizes in **rem**, breakpoints in **em**: the browser text-size setting scales the whole layout.
 - Hover styles only on devices that can hover.
+- Phones are designed, not squeezed: no sideways scroll, a 12px text floor, 44px touch targets, no text cut off with an ellipsis, two-column menus in landscape.
 - The carousel dock follows the WAI-ARIA tabs pattern, pauses on hover and focus, and never auto-advances with reduced motion.
 
 ## Use
@@ -42,12 +43,27 @@ See [`demo/index.html`](demo/index.html) for every component (`npm run demo`, th
 | Round glass button | `.qw-arrow` |
 | Footer | `.qw-footer` |
 
+## Phones: horizontal to vertical
+
+The kit is built wide-first but every component has a phone form, checked at 320, 360, 390 and 430 px portrait and 844/932 px landscape:
+
+- The glass bar keeps brand, theme and a menu button; nav and the language switch move into `.qw-menu` (`data-qw-menu`), which closes on Escape or a link tap.
+- In short landscape the menu list goes to two columns so it fits without scrolling.
+- Touch (`pointer: coarse`) gets 44 px targets; text never drops below 12 px.
+- Decorative chrome (traffic lights, spec tags) hides on phones; the live pill wraps instead of truncating.
+- Grids use `minmax(0, 1fr)` so long content can't push the page wider than the screen.
+
+| Portrait | Menu open | Landscape |
+|---|---|---|
+| ![](docs/demo-light-390.png) | ![](docs/demo-phone-menu.png) | ![](docs/demo-phone-landscape.png) |
+
 ## Checks
 
 ```bash
 npm install            # playwright-core, for the contrast check only
 npm run check          # interface lint: px fonts, px breakpoints, bare :hover, i18n parity
 npm run check:contrast # WCAG text contrast as painted, light/dark/Increase Contrast
+npm run check:mobile   # phones portrait + landscape: overflow, 12px text, 44px touch, no ellipsis cuts
 ```
 
 `check:contrast` hides all text, screenshots each viewport, and compares every text colour with the actual pixels behind it, so it is correct on glass, gradients and SVG labels where token math is not. Point it at any static folder: `node tools/check-contrast.mjs --root site --pages /,/projects/`.

@@ -32,8 +32,19 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 9. **Carousels**: tabs have `aria-controls` to `role=tabpanel` slides; roving tabindex; Arrow/Home/End keys; auto-advance pauses on hover, focus and hidden tab (WCAG 2.2.2) and never runs with reduced motion.
 10. **Theme**: restore before first paint (inline script in `<head>`), suppress transitions for the swap frame (`html.qw-theme-switching`).
 
+## Phones: horizontal to vertical
+
+11. **No sideways scroll.** Wide rows (docks, chips) scroll inside their own container; button rows stack (`.qw-btn-row`).
+12. **12px text floor** (`0.75rem`); the lint fails anything smaller.
+13. **Touch gets 44px**, mouse keeps compact: size controls up inside `@media (pointer: coarse)`, placed last in the stylesheet so it wins.
+14. **Never cut text with an ellipsis.** Wrap it, shorten it, or drop decoration first (phones hide traffic lights and spec tag so the status pill can wrap).
+15. **Header on phones**: brand, theme, menu. Secondary switches (language) move into the menu as full-width buttons with full names.
+16. **Landscape phones** are ~390px tall: menus go two-column (`.qw-menu-list`), sticky bars stay slim.
+17. Check portrait 320/360/390/430 and landscape 844x390/932x430, with the menu open too: `npm run check:mobile`.
+
 ## Checks
 
 - `npm run check` → `tools/check-css.mjs <dir>`: px font sizes, px breakpoints, bare `:hover`, i18n key parity if `i18n.js` defines `window.__I18N`, em dashes in copy (warning). Runs after every edit via the PostToolUse hook.
 - `npm run check:contrast` → `tools/check-contrast.mjs --root <dir> --pages /,/about/`: Playwright reads each visible text colour, hides all text, screenshots, and compares against the painted pixels behind it, in light, dark, and both with Increase Contrast. Works on glass and SVG labels.
+- `npm run check:mobile` → `tools/check-mobile.mjs --root <dir> --pages /`: overflow, 12px text, 44px touch targets, ellipsis truncation, menu fit, at six phone sizes.
 - Both support a baseline file for debt that predates adoption (`--update-baseline`). Shrink it, never grow it to pass.

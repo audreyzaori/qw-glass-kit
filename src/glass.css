@@ -3,7 +3,8 @@
    - font sizes in rem, breakpoints in em (browser text size scales everything)
    - :hover only inside @media (hover: hover) (no sticky hover on touch)
    - every control >= 44x44px, visible :focus-visible ring
-   - glass reads as solid under Increase Contrast / Reduce Transparency (tokens handle it) */
+   - glass reads as solid under Increase Contrast / Reduce Transparency (tokens handle it)
+   - phones: no sideways scroll, no text under 12px, nothing cut off with an ellipsis */
 
 :where(.qw-kit) :focus-visible,
 .qw-focus:focus-visible {
@@ -35,13 +36,42 @@
   color: var(--ink-secondary);
 }
 .qw-glass-bar.is-scrolled { background: var(--glass-bg-strong); }
-.qw-glass-bar a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap); }
+.qw-glass-bar a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); }
+.qw-glass-bar > * { flex-shrink: 0; }
+.qw-glass-bar > .qw-bar-brand { flex-shrink: 1; min-width: 0; margin-right: auto; }
 @media (hover: hover) { .qw-glass-bar a:hover { color: var(--ink); } }
 
 /* Pair with html { scroll-padding-top: <bar height + gap> } so anchors and focus never land under the bar. */
 
+/* ── Phone menu (opened by a .qw-arrow with aria-controls; see qwMenu) ── */
+.qw-menu-toggle { display: none; }
+.qw-menu {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+}
+.qw-menu[hidden] { display: none; }
+.qw-menu-list { list-style: none; margin: 0; padding: 0; }
+.qw-menu-list a { display: flex; align-items: center; min-height: var(--tap); padding: 0 12px; color: var(--ink); text-decoration: none; border-radius: var(--radius-sm); }
+@media (hover: hover) { .qw-menu-list a:hover { background: var(--pill-track); } }
+.qw-menu .qw-switch { display: flex; width: 100%; margin-top: 12px; }
+.qw-menu .qw-switch button { flex: 1; min-height: var(--tap); font-size: 1rem; }
+@media (max-width: 40em) {
+  .qw-menu-toggle { display: inline-grid; }
+  .qw-bar-wide { display: none !important; }  /* nav and switches that move into the menu on phones */
+}
+@media (min-width: 40.0625em) { .qw-menu { display: none !important; } }
+
 /* ── Window (macOS-style card) ───────────────────────────────────────── */
 .qw-window {
+  min-width: 0;
   border-radius: var(--radius-xl);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -79,11 +109,9 @@
   background: var(--bg);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-secondary);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .qw-live-dot {
   width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
@@ -93,12 +121,17 @@
 
 .qw-spec-tag {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--signal-ink);
   white-space: nowrap;
 }
-@media (max-width: 40em) { .qw-spec-tag { display: none; } }
+/* Phones: the chrome gives its width to the content. Decorative lights and the spec tag go,
+   the status pill wraps instead of being cut short. */
+@media (max-width: 40em) {
+  .qw-spec-tag, .qw-traffic-lights { display: none; }
+  .qw-live-pill { white-space: normal; line-height: 1.35; padding-block: 5px; }
+}
 
 .qw-window-body { padding: clamp(20px, 4vw, 40px); }
 
@@ -111,8 +144,8 @@
   background: var(--pill-track);
 }
 .qw-switch button {
-  min-width: var(--tap);
-  min-height: 36px;               /* inside a 42px pill; the pill is the 44px target row */
+  min-width: 36px;
+  min-height: 36px;               /* compact for mouse; 44px on touch, see the end of the file */
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -156,6 +189,7 @@
 
 /* ── Colour band (call to action) ────────────────────────────────────── */
 .qw-color-band {
+  min-width: 0;
   position: relative;
   overflow: hidden;
   padding: 48px 52px;
@@ -168,6 +202,7 @@
 
 /* ── Glass dock (carousel controls) ──────────────────────────────────── */
 .qw-dock {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -283,4 +318,19 @@ html.qw-theme-switching *::after { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .qw-kit *, .qw-kit *::before, .qw-kit *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ── Touch: every control is a 44px target; mouse keeps compact sizes ─── */
+@media (pointer: coarse) {
+  .qw-switch button { min-width: var(--tap); min-height: var(--tap); }
+}
+
+/* ── Landscape phones are wide and short: lists go to two columns ───── */
+@media (orientation: landscape) and (max-height: 32em) {
+  .qw-menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+}
+
+/* Long button rows stack full-width on phones instead of overflowing. */
+@media (max-width: 30em) {
+  .qw-btn-row { flex-direction: column; align-items: stretch; }
 }
