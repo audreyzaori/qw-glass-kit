@@ -1,0 +1,16 @@
+{
+  "name": "qw-glass-kit",
+  "version": "1.0.0",
+  "description": "A small Liquid Glass / macOS-window GUI kit for static sites, with contrast and interface checks and Claude Code hooks and skills.",
+  "license": "MIT",
+  "private": false,
+  "files": ["src", "tools", "demo"],
+  "scripts": {
+    "check": "node tools/check-css.mjs .",
+    "check:contrast": "node tools/check-contrast.mjs --root . --pages /demo/",
+    "demo": "python -m http.server 8000"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

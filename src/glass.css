@@ -1,0 +1,286 @@
+/* qw-glass-kit · components
+   Needs tokens.css. Class prefix: qw-. Rules the components keep:
+   - font sizes in rem, breakpoints in em (browser text size scales everything)
+   - :hover only inside @media (hover: hover) (no sticky hover on touch)
+   - every control >= 44x44px, visible :focus-visible ring
+   - glass reads as solid under Increase Contrast / Reduce Transparency (tokens handle it) */
+
+:where(.qw-kit) :focus-visible,
+.qw-focus:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.qw-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ── Glass bar (sticky header) ───────────────────────────────────────── */
+.qw-glass-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  min-height: 56px;
+  padding: 6px 12px 6px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink-secondary);
+}
+.qw-glass-bar.is-scrolled { background: var(--glass-bg-strong); }
+.qw-glass-bar a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap); }
+@media (hover: hover) { .qw-glass-bar a:hover { color: var(--ink); } }
+
+/* Pair with html { scroll-padding-top: <bar height + gap> } so anchors and focus never land under the bar. */
+
+/* ── Window (macOS-style card) ───────────────────────────────────────── */
+.qw-window {
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.qw-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 46px;
+  padding: 0 20px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.qw-titlebar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+/* Decorative: always aria-hidden="true". Real window controls would need 44px targets. */
+.qw-traffic-lights { display: inline-flex; gap: 7px; flex-shrink: 0; }
+.qw-traffic-lights span { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.qw-traffic-lights span:nth-child(1) { background: #FF5F56; }
+.qw-traffic-lights span:nth-child(2) { background: #FFBD2E; }
+.qw-traffic-lights span:nth-child(3) { background: #27C93F; }
+@media (forced-colors: active) { .qw-traffic-lights span { background: CanvasText; } }
+
+.qw-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qw-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  background: var(--live);
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.22);
+}
+
+.qw-spec-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--signal-ink);
+  white-space: nowrap;
+}
+@media (max-width: 40em) { .qw-spec-tag { display: none; } }
+
+.qw-window-body { padding: clamp(20px, 4vw, 40px); }
+
+/* ── Segmented switch (language, view) ───────────────────────────────── */
+.qw-switch {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--pill-track);
+}
+.qw-switch button {
+  min-width: var(--tap);
+  min-height: 36px;               /* inside a 42px pill; the pill is the 44px target row */
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-secondary);    /* inactive items sit on a grey track: muted would be under 4.5:1 */
+  font: 600 0.8125rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.qw-switch button[aria-pressed="true"],
+.qw-switch button[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+@media (hover: hover) { .qw-switch button:hover { color: var(--ink); } }
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.qw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font: 600 0.9375rem/1.2 var(--font-display);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+.qw-btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.qw-btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+/* On a saturated colour band: darken behind white text; a white tint lowers contrast. */
+.qw-btn-on-color { background: rgba(0, 0, 0, 0.14); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.6); }
+@media (hover: hover) {
+  .qw-btn-primary:hover { background: var(--btn-primary-hover); }
+  .qw-btn-secondary:hover { border-color: var(--ink-muted); }
+  .qw-btn-on-color:hover { background: rgba(0, 0, 0, 0.24); }
+}
+
+/* ── Colour band (call to action) ────────────────────────────────────── */
+.qw-color-band {
+  position: relative;
+  overflow: hidden;
+  padding: 48px 52px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #0066CC 0%, #5856D6 100%); /* white text >= 5.1:1 end to end */
+  color: #FFFFFF;
+}
+.qw-color-band p { color: rgba(255, 255, 255, 0.95); }
+@media (max-width: 40em) { .qw-color-band { padding: 32px 24px; } }
+
+/* ── Glass dock (carousel controls) ──────────────────────────────────── */
+.qw-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.qw-dock::-webkit-scrollbar { display: none; }
+
+.qw-dock-toggle,
+.qw-dock-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.qw-dock-toggle {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 0.75rem/1 var(--font-mono);
+}
+.qw-dock-tabs { display: inline-flex; gap: 4px; }
+.qw-dock-tab {
+  position: relative;
+  flex-direction: column;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font: 600 0.8125rem/1.2 var(--font-display);
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.qw-dock-tab[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+@media (hover: hover) {
+  .qw-dock-toggle:hover { border-color: var(--border-strong); }
+  .qw-dock-tab:not([aria-selected="true"]):hover { color: var(--ink); background: var(--pill-track); }
+}
+
+.qw-dock-progress {
+  display: none;
+  width: 36px; height: 2.5px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, currentColor 25%, transparent); /* track follows the tab's text colour in both themes */
+}
+.qw-is-autoplaying .qw-dock-tab[aria-selected="true"] .qw-dock-progress { display: block; }
+.qw-dock-progress > span {
+  display: block; height: 100%; background: currentColor;
+  transform-origin: left; animation: qw-progress var(--qw-autoplay-ms, 7000ms) linear infinite;
+}
+@keyframes qw-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .qw-dock-progress { display: none !important; } }
+
+/* Icons swap by state; the accessible name never changes. */
+.qw-dock-icon svg { display: block; fill: currentColor; }
+.qw-dock-toggle[aria-pressed="true"] .qw-i-play,
+.qw-dock-toggle[aria-pressed="false"] .qw-i-pause { display: none; }
+.qw-i-sun { display: none; }
+[data-theme="dark"] .qw-i-sun { display: block; }
+[data-theme="dark"] .qw-i-moon { display: none; }
+
+/* Slides controlled by the dock */
+.qw-slide[hidden] { display: none; }
+
+/* ── Arrow buttons ───────────────────────────────────────────────────── */
+.qw-arrow {
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  cursor: pointer;
+}
+@media (hover: hover) { .qw-arrow:hover { background: var(--glass-bg-strong); } }
+
+/* ── Footer (light band: page text tokens, not dark-band ones) ────────── */
+.qw-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 28px 0 max(40px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.qw-footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.qw-footer a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-width: var(--tap); min-height: var(--tap); }
+@media (hover: hover) { .qw-footer a:hover { color: var(--ink); text-decoration: underline; } }
+
+/* ── Motion ──────────────────────────────────────────────────────────── */
+html.qw-theme-switching *,
+html.qw-theme-switching *::before,
+html.qw-theme-switching *::after { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qw-kit *, .qw-kit *::before, .qw-kit *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

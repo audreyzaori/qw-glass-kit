@@ -1,0 +1,39 @@
+---
+name: glass-kit
+description: Use when building or changing UI with qw-glass-kit (qw-* classes, tokens.css, glass.css, glass.js), or when applying its interface rules (contrast, tap targets, hover, glass transparency, carousels, theme toggle) to a static site.
+---
+
+# qw-glass-kit
+
+A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/glass.css`, `src/glass.js`. Demo: `demo/index.html`.
+
+## Components
+
+| Class | What |
+|---|---|
+| `.qw-glass-bar` | sticky glass header; `qwGlassBar(el)` adds `.is-scrolled` |
+| `.qw-window` + `.qw-titlebar` | macOS-style card: `.qw-traffic-lights` (decorative, `aria-hidden`), `.qw-live-pill`, `.qw-spec-tag` |
+| `.qw-switch` | segmented control, `aria-pressed` per button, `qwSwitch(el, cb)` |
+| `.qw-btn-primary/-secondary/-on-color` | 44px buttons; `-on-color` is for text on `.qw-color-band` |
+| `.qw-dock` | carousel toolbar: `.qw-dock-toggle` (auto-advance) + `role=tablist` of `.qw-dock-tab`; `qwDock(el)` |
+| `.qw-arrow` | 44px round glass icon button |
+| `.qw-footer` | light footer band |
+
+## Rules every change keeps
+
+1. **Text contrast** 4.5:1 (3:1 for 24px+ or 18.66px+ bold) in light, dark, and with Increase Contrast. Use the `-ink` tokens for coloured small text (`--accent-ink`, `--signal-ink`), never the fill colours. `--ink-muted` is the lightest body text.
+2. **Glass is a surface, not a filter.** Keep glass opacity at or above 0.84 so dark content behind it can't pull text under 4.5:1. Tokens make glass solid under `prefers-contrast: more` and `prefers-reduced-transparency: reduce`. Don't hard-code rgba glass in components; use `--glass-bg`.
+3. **On a colour band**, darken behind white text (`rgba(0,0,0,.14)`); a white tint lowers contrast.
+4. **Tap targets** at least 44x44px (`--tap`). Decorative look-alike controls (traffic lights) are `aria-hidden`.
+5. **Units**: `font-size` in rem, width breakpoints in em, so the browser text size scales the layout.
+6. **Hover** only inside `@media (hover: hover)`; touch devices get no sticky hover.
+7. **Focus**: visible `:focus-visible` ring (2px accent, 3px offset) on every control. Pair a sticky bar with `html { scroll-padding-top }`.
+8. **Toggles keep one name.** `aria-pressed` carries the state; only a decorative icon changes. Never change the label *and* `aria-pressed`. The theme button is the exception: no `aria-pressed`, its label names the action ("Switch to dark theme").
+9. **Carousels**: tabs have `aria-controls` to `role=tabpanel` slides; roving tabindex; Arrow/Home/End keys; auto-advance pauses on hover, focus and hidden tab (WCAG 2.2.2) and never runs with reduced motion.
+10. **Theme**: restore before first paint (inline script in `<head>`), suppress transitions for the swap frame (`html.qw-theme-switching`).
+
+## Checks
+
+- `npm run check` → `tools/check-css.mjs <dir>`: px font sizes, px breakpoints, bare `:hover`, i18n key parity if `i18n.js` defines `window.__I18N`, em dashes in copy (warning). Runs after every edit via the PostToolUse hook.
+- `npm run check:contrast` → `tools/check-contrast.mjs --root <dir> --pages /,/about/`: Playwright reads each visible text colour, hides all text, screenshots, and compares against the painted pixels behind it, in light, dark, and both with Increase Contrast. Works on glass and SVG labels.
+- Both support a baseline file for debt that predates adoption (`--update-baseline`). Shrink it, never grow it to pass.

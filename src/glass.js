@@ -1,0 +1,98 @@
+/* qw-glass-kit · behaviour (no dependencies, ~2 KB)
+   qwDock(root, { autoplayMs }) : tabs + slides + auto-advance toggle
+   qwTheme(button)              : light/dark toggle that remembers the choice
+   qwSwitch(group)              : segmented single-choice buttons
+   qwGlassBar(bar)              : stronger glass once the page scrolls */
+(function (global) {
+  'use strict';
+  const reduced = () => global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function qwDock(root, opts = {}) {
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const slides = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+    const toggle = root.querySelector('[data-qw-autoplay]');
+    const ms = opts.autoplayMs || 7000;
+    let idx = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
+    let userPaused = reduced();          // never auto-advance for people who asked for less motion
+    let hoverPaused = false;
+    let timer = null;
+    root.style.setProperty('--qw-autoplay-ms', `${ms}ms`);
+
+    function select(i, focus) {
+      idx = (i + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => {
+        const on = k === idx;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;        // roving tabindex: one tab stop for the whole tablist
+        if (slides[k]) { slides[k].hidden = !on; slides[k].inert = !on; }
+      });
+      if (focus) tabs[idx].focus();
+      schedule();
+    }
+    function schedule() {
+      clearInterval(timer);
+      const running = !userPaused && !hoverPaused;
+      root.classList.toggle('qw-is-autoplaying', running);
+      // A toggle keeps one name; aria-pressed carries the state and CSS swaps the decorative icon.
+      if (toggle) toggle.setAttribute('aria-pressed', String(!userPaused));
+      if (running) timer = setInterval(() => select(idx + 1, false), ms);
+    }
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => select(k, false));
+      t.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1, Home: -idx, End: tabs.length - 1 - idx }[e.key];
+        if (step === undefined) return;
+        e.preventDefault();
+        select(idx + step, true);
+      });
+    });
+    toggle?.addEventListener('click', () => { userPaused = !userPaused; schedule(); });
+    // WCAG 2.2.2: pause while the person is pointing at or focused inside the carousel.
+    const scope = opts.pauseScope || root.closest('[data-qw-carousel]') || root;
+    scope.addEventListener('pointerenter', () => { hoverPaused = true; schedule(); });
+    scope.addEventListener('pointerleave', () => { hoverPaused = false; schedule(); });
+    scope.addEventListener('focusin', () => { hoverPaused = true; schedule(); });
+    scope.addEventListener('focusout', (e) => { if (!scope.contains(e.relatedTarget)) { hoverPaused = false; schedule(); } });
+    document.addEventListener('visibilitychange', () => { hoverPaused = document.hidden; schedule(); });
+    select(idx, false);
+    return { select, next: () => select(idx + 1, false), prev: () => select(idx - 1, false) };
+  }
+
+  function qwTheme(button, labels = { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' }) {
+    const html = document.documentElement;
+    const sync = () => {
+      const dark = html.dataset.theme === 'dark';
+      button.setAttribute('aria-label', dark ? labels.toLight : labels.toDark); // label names the action; no aria-pressed
+    };
+    button.addEventListener('click', () => {
+      html.classList.add('qw-theme-switching');            // swap colours in one frame
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', html.dataset.theme); } catch {}
+      sync();
+      requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('qw-theme-switching')));
+    });
+    sync();
+  }
+  // Call before first paint (inline in <head>) to avoid a light flash.
+  qwTheme.restore = () => {
+    let t = null;
+    try { t = localStorage.getItem('theme'); } catch {}
+    document.documentElement.dataset.theme = t || (global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  };
+
+  function qwSwitch(group, onChange) {
+    const items = [...group.querySelectorAll('button')];
+    items.forEach((b) => b.addEventListener('click', () => {
+      items.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      onChange?.(b.value || b.textContent.trim());
+    }));
+  }
+
+  function qwGlassBar(bar) {
+    const on = () => bar.classList.toggle('is-scrolled', global.scrollY > 8);
+    global.addEventListener('scroll', on, { passive: true });
+    on();
+  }
+
+  global.qwGlassKit = { qwDock, qwTheme, qwSwitch, qwGlassBar };
+})(window);
