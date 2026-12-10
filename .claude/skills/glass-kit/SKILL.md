@@ -78,3 +78,17 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 - `npm run check:contrast` → `tools/check-contrast.mjs --root <dir> --pages /,/about/`: Playwright reads each visible text colour, hides all text, screenshots, and compares against the painted pixels behind it, in light, dark, and both with Increase Contrast. Works on glass and SVG labels.
 - `npm run check:mobile` → `tools/check-mobile.mjs --root <dir> --pages /`: overflow, 12px text, 44px touch targets, ellipsis truncation, menu fit, at six phone sizes.
 - Both support a baseline file for debt that predates adoption (`--update-baseline`). Shrink it, never grow it to pass.
+
+## Workflow: from plan to live
+
+The loop that shipped quantumwolf.org. Use it for every UI change on a site built with the kit.
+
+1. **Plan.** A few lines: what changes, which pages and sections, which rules above apply. Ask the owner only when the choice changes what the site says or its overall look.
+2. **Branch.** Never edit on main. Fetch first, then branch (or a worktree) from the latest `origin/main`.
+3. **Build.** Tokens only, regenerate generated files instead of hand-editing them, keep line endings as they are.
+4. **Checks.** `npm run check`, `npm run check:contrast`, `npm run check:mobile`: green, or only baseline issues. Screenshots in light, dark and 390px.
+5. **PR with preview.** Push the branch and open a PR. Let CI rerun the checks and publish a preview of the branch that leaves the live site alone (on Cloudflare Workers: `wrangler versions upload --preview-alias pr-<n>`, link posted on the PR). Open the preview yourself, then send the owner the PR, the preview link, screenshots and the checks' result, and ask before merging.
+6. **Merge.** Only with the owner's go-ahead for this release; on most setups merging to main deploys.
+7. **Confirm the deploy.** Watch the deploy job until it succeeds and note the version it prints.
+8. **Hard refresh.** Open the live site with a hard refresh (Ctrl+Shift+R / Cmd+Shift+R; bump the `?v=` on favicons and other long-cached assets) and check the changed sections in light, dark and at phone width. A soft reload can show cached CSS/JS and look like a failed deploy.
+9. **Record.** Note date, PR, commit, deployed version and anything left open where the project keeps its log.
