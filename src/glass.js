@@ -3,7 +3,9 @@
    qwTheme(button)              : light/dark toggle that remembers the choice
    qwSwitch(group)              : segmented single-choice buttons
    qwGlassBar(bar)              : stronger glass once the page scrolls
-   qwMenu(toggle)               : phone menu: aria-expanded, Escape closes, link click closes */
+   qwMenu(toggle)               : phone menu: aria-expanded, Escape closes, link click closes,
+                                  closes when the window grows past the phone breakpoint
+   qwSectionHeads(scope?)       : replays the .qw-section-head entrance each time a head enters view */
 (function (global) {
   'use strict';
   const reduced = () => global.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,11 +105,27 @@
       menu.hidden = !open;
       if (open) menu.querySelector('a, button')?.focus();
     };
+    // One menu at a time: when the window grows past the phone breakpoint the
+    // full bar is back, so a menu left open closes.
+    const phone = global.matchMedia && global.matchMedia('(max-width: 40em)');
+    if (phone && phone.addEventListener) phone.addEventListener('change', () => { if (!phone.matches && !menu.hidden) set(false); });
     toggle.addEventListener('click', () => set(menu.hidden));
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); toggle.focus(); } });
     set(false);
   }
 
-  global.qwGlassKit = { qwDock, qwTheme, qwSwitch, qwGlassBar, qwMenu };
+  function qwSectionHeads(scope) {
+    const heads = [...(scope || document).querySelectorAll('.qw-section-head')];
+    if (!heads.length || !('IntersectionObserver' in global)) return;
+    if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    heads.forEach((h) => h.classList.add('is-armed'));
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting && e.intersectionRatio >= 0.3) e.target.classList.add('is-inview');
+      else if (!e.isIntersecting) e.target.classList.remove('is-inview');
+    }), { threshold: [0, 0.3] });
+    heads.forEach((h) => io.observe(h));
+  }
+
+  global.qwGlassKit = { qwDock, qwTheme, qwSwitch, qwGlassBar, qwMenu, qwSectionHeads };
 })(window);

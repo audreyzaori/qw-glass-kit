@@ -52,6 +52,14 @@ The kit is built wide-first but every component has a phone form, checked at 320
 - Touch (`pointer: coarse`) gets 44 px targets; text never drops below 12 px.
 - Decorative chrome (traffic lights, spec tags) hides on phones; the live pill wraps instead of truncating.
 - Grids use `minmax(0, 1fr)` so long content can't push the page wider than the screen.
+- Phones reuse the full-view components: the menu carries the bar's own language switch, stretched full width.
+- Every menu item has an icon (`.qw-nav-ico`), so the menu works for someone who reads none of the site's languages.
+- One menu at a time: the menu closes itself when the window grows past the phone breakpoint.
+- Symmetry: footers, chip rows, option rows and short cards sit on the centre line; wrapped rows are balanced, never a row plus an orphan.
+
+## Section heads
+
+`.qw-section-head` opens a section with the section's icon on an orbit badge, the heading and an accent rule. `qwSectionHeads()` gives it a short entrance each time it scrolls into view, an attention reset rather than a divider. Reduced motion, `html.qw-motion-paused` and no JS show the finished state.
 
 | Portrait | Menu open | Landscape |
 |---|---|---|

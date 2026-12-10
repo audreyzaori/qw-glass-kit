@@ -39,7 +39,7 @@
       <button type="button" class="qw-arrow qw-menu-toggle" aria-controls="demo-menu" aria-expanded="false" aria-label="Menu" data-qw-menu-toggle><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <nav id="demo-menu" class="qw-menu" aria-label="Menu" data-qw-menu hidden>
-      <ul class="qw-menu-list"><li><a href="#window">Window</a></li><li><a href="#dock">Dock</a></li><li><a href="#band">Band</a></li></ul>
+      <ul class="qw-menu-list"><li><a href="#window"><svg class="qw-nav-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M2.5 9h19"/></svg><span>Window</span></a></li><li><a href="#dock"><svg class="qw-nav-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M7 10V5M12 10V3M17 10V6"/></svg><span>Dock</span></a></li><li><a href="#band"><svg class="qw-nav-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7h18M3 12h18M3 17h18"/></svg><span>Band</span></a></li></ul>
       <div class="qw-switch" role="group" aria-label="Language" data-qw-switch="lang">
         <button type="button" aria-pressed="true" value="en" lang="en">English</button><button type="button" aria-pressed="false" value="es" lang="es">Español</button><button type="button" aria-pressed="false" value="de" lang="de">Deutsch</button>
       </div>
@@ -67,7 +67,11 @@
     </section>
 
     <section id="dock" aria-labelledby="h-dock" data-qw-carousel aria-roledescription="carousel">
-      <h2 id="h-dock">Glass dock</h2>
+      <div class="qw-section-head">
+        <span class="qw-sh-badge" aria-hidden="true"><svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M7 10V5M12 10V3M17 10V6"/></svg></span>
+        <h2 id="h-dock">Glass dock</h2>
+        <span class="qw-sh-rule" aria-hidden="true"></span>
+      </div>
       <div id="slide-0" class="qw-window qw-slide" role="tabpanel" aria-labelledby="tab-0"><div class="qw-window-body"><p>Slide one. Arrow keys move between tabs; Home and End jump.</p></div></div>
       <div id="slide-1" class="qw-window qw-slide" role="tabpanel" aria-labelledby="tab-1" hidden><div class="qw-window-body"><p>Slide two. Auto-advance pauses while you point at or focus inside the carousel.</p></div></div>
       <div id="slide-2" class="qw-window qw-slide" role="tabpanel" aria-labelledby="tab-2" hidden><div class="qw-window-body"><p>Slide three. With reduced motion it never auto-advances.</p></div></div>
@@ -100,11 +104,12 @@
 </div>
 <script src="../src/glass.js"></script>
 <script>
-  const { qwDock, qwTheme, qwSwitch, qwGlassBar, qwMenu } = window.qwGlassKit;
+  const { qwDock, qwTheme, qwSwitch, qwGlassBar, qwMenu, qwSectionHeads } = window.qwGlassKit;
   qwDock(document.querySelector('[data-qw-dock]'), { autoplayMs: 6000 });
   qwTheme(document.querySelector('[data-qw-theme]'));
   document.querySelectorAll('[data-qw-switch]').forEach((g) => qwSwitch(g, (lang) => { document.documentElement.lang = lang; }));
   qwMenu(document.querySelector('[data-qw-menu-toggle]'));
+  qwSectionHeads();
   qwGlassBar(document.querySelector('[data-qw-bar]'));
 </script>
 </body>
