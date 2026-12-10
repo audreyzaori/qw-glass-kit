@@ -18,6 +18,8 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 | `.qw-dock` | carousel toolbar: `.qw-dock-toggle` (auto-advance) + `role=tablist` of `.qw-dock-tab`; `qwDock(el)` |
 | `.qw-arrow` | 44px round glass icon button |
 | `.qw-footer` | light footer band |
+| `.qw-nav-ico` | icon tile before a menu label (inline SVG, accent tint; solid on `aria-current`) |
+| `.qw-section-head` | section opener: `.qw-sh-badge` (section icon on an orbit ring), `h2`, `.qw-sh-rule`; `qwSectionHeads()` adds the scroll-in entrance |
 
 ## Rules every change keeps
 
@@ -52,9 +54,22 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 12. **12px text floor** (`0.75rem`); the lint fails anything smaller.
 13. **Touch gets 44px**, mouse keeps compact: size controls up inside `@media (pointer: coarse)`, placed last in the stylesheet so it wins.
 14. **Never cut text with an ellipsis.** Wrap it, shorten it, or drop decoration first (phones hide traffic lights and spec tag so the status pill can wrap).
-15. **Header on phones**: brand, theme, menu. Secondary switches (language) move into the menu as full-width buttons with full names.
+15. **Header on phones**: brand, theme, menu. Secondary switches (language) move into the menu, as the **same component** the full bar uses (same `.qw-switch` pill, same flags if the bar has flags), stretched full width with each option named in its own language.
+18. **Phones reuse the full-view components.** Don't build phone-only look-alikes of the nav, switches, logos or footer; restyle the real ones (stack, centre, stretch).
+19. **Icons on every menu item** (`.qw-nav-ico`), so someone who reads none of the site's languages, or sees a broken machine translation, still finds their way. Use the same icon on that section's head badge. Text in an i18n element is replaced wholesale, so the icon sits beside a `<span>` that carries the translation key.
+20. **One menu at a time.** The phone menu exists only while the bar is collapsed: CSS hides it above the breakpoint and `qwMenu` closes it when the window grows past it.
+21. **Symmetry on phones.** Everything on the centre line: footer stacked (mark, copyright, link rows), chip rows and short cards centred, option rows centred under centred labels, equal space above and below. Long paragraphs and bullet lists stay left-aligned. Wrapped rows are balanced, never a full row plus an orphan: force a break with a `::before { flex-basis: 100%; order: 1 }` spacer, or cap the row's `max-width` to n targets behind `:has(> :nth-child(k))`.
+22. **Brand marks use the room they have.** On quantumwolf.org: header emblem 61px (56 on phones; at 320px the name wraps to two lines rather than shrinking the mark or cutting the name), footer lockup 96px (128 on phones), CTA emblem 288px (180 on phones), section badges 74px, menu icons 26px in a tile with 6px padding. Favicon cropped so the mark fills the tab rather than floating in padding.
+24. **Crop logo art to its own bounds.** A logo SVG whose artwork sits off-centre in a big canvas looks small and low however you size it. Set the `viewBox` to the artwork's bounding box (a few units of padding), so the box size is the mark size and it centres both ways. Then give its band equal padding above and below.
+23. **Section labels** are sentence case: a small number chip in page order (01, 02, ...) and the label as words. No uppercase mono, no `//`. Keep the number out of the translation strings and renumber when sections move.
 16. **Landscape phones** are ~390px tall: menus go two-column (`.qw-menu-list`), sticky bars stay slim.
 17. Check portrait 320/360/390/430 and landscape 844x390/932x430, with the menu open too: `npm run check:mobile`.
+
+## Section heads: attention resets, not dividers
+
+- A section head is a beat, not a rule line: `.qw-sh-badge` with the section's menu icon on a tilted orbit with one node, the heading, then `.qw-sh-rule`.
+- On scroll-in (30% visible) the ring swings round and lands, the badge pops, the heading rises and the rule draws out from the centre (about 1.1 s). It replays each time the head comes back into view, so moving through the page gets a reset at every section.
+- Only with `prefers-reduced-motion: no-preference` and without `html.qw-motion-paused`; no JS shows the finished state. Transforms and opacity only, nothing loops (WCAG 2.2.2 needs no pause control).
 
 ## Checks
 
