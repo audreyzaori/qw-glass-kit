@@ -340,7 +340,7 @@ html.qw-theme-switching *::after { transition: none !important; }
    attention instead of acting as dividers. */
 .qw-menu-list a { gap: 12px; }
 .qw-nav-ico {
-  flex: 0 0 auto; box-sizing: content-box; width: 20px; height: 20px; padding: 6px;
+  flex: 0 0 auto; box-sizing: content-box; width: 26px; height: 26px; padding: 6px;
   border-radius: 10px; background: var(--accent-tint); color: var(--accent-ink);
 }
 .qw-menu-list a[aria-current] .qw-nav-ico { background: var(--accent); color: #fff; }
@@ -348,20 +348,20 @@ html.qw-theme-switching *::after { transition: none !important; }
 .qw-section-head { text-align: center; }
 .qw-sh-badge {
   position: relative; display: flex; align-items: center; justify-content: center;
-  width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%;
+  width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 50%;
   background: var(--glass-bg); border: 1px solid var(--pill-track);
   color: var(--accent-ink);
 }
-.qw-sh-badge svg { width: 26px; height: 26px; }
+.qw-sh-badge svg { width: 34px; height: 34px; }
 /* Tilted orbit with one node, echoing the QW emblem. */
 .qw-sh-badge::before, .qw-sh-badge::after { content: ""; position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .qw-sh-badge::before {
-  width: 92px; height: 30px; margin: -15px 0 0 -46px; border: 1.5px solid currentColor;
+  width: 122px; height: 40px; margin: -20px 0 0 -61px; border: 1.5px solid currentColor;
   border-radius: 50%; opacity: .45; transform: rotate(-20deg);
 }
 .qw-sh-badge::after {
   width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
-  background: currentColor; transform: rotate(-20deg) translateX(-46px);
+  background: currentColor; transform: rotate(-20deg) translateX(-61px);
 }
 .qw-sh-rule { display: block; width: 56px; height: 3px; margin: 14px auto 0; border-radius: 3px; background: var(--accent); }
 
@@ -378,9 +378,13 @@ html.qw-theme-switching *::after { transition: none !important; }
   }
   html:not(.qw-motion-paused) .qw-section-head.is-armed:not(.is-inview) .qw-sh-badge { opacity: 0; transform: scale(.55); }
   html:not(.qw-motion-paused) .qw-section-head.is-armed:not(.is-inview) .qw-sh-badge::before { transform: rotate(-200deg) scale(.6); }
-  html:not(.qw-motion-paused) .qw-section-head.is-armed:not(.is-inview) .qw-sh-badge::after { transform: rotate(-200deg) translateX(-28px); }
+  html:not(.qw-motion-paused) .qw-section-head.is-armed:not(.is-inview) .qw-sh-badge::after { transform: rotate(-200deg) translateX(-37px); }
   html:not(.qw-motion-paused) .qw-section-head.is-armed:not(.is-inview) h2 { opacity: 0; transform: translateY(14px); }
   html:not(.qw-motion-paused) .qw-section-head.is-armed:not(.is-inview) .qw-sh-rule { transform: scaleX(0); }
   html:not(.qw-motion-paused) .qw-section-head.is-armed.is-inview h2 { transition-delay: 200ms; }
   html:not(.qw-motion-paused) .qw-section-head.is-armed.is-inview .qw-sh-rule { transition-delay: 380ms; }
 }
+
+/* Section label: number chip in page order + sentence-case words. */
+.qw-sh-label { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 600; color: var(--accent-ink); }
+.qw-sh-label .qw-sh-num { padding: 2px 9px; border-radius: 999px; background: var(--accent-tint); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; font-weight: 500; }
