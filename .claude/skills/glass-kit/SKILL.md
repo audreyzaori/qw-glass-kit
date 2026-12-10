@@ -41,6 +41,9 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 - Centre controls and option rows; spread sparse bars (facts, logos) across the full width.
 - Title bars stay on one line: drop the secondary part first, then stack. No wrapping mid-bar, no ellipsis.
 - Selector highlights are pill-rounded inside a pill track. Logos centred, never in a corner.
+- Too much empty space: rearrange elements to lead the eye (move a stat, chip row or figure into the gap) rather than only cutting padding.
+- Text alone saturates: pair every text block with a number, chip, icon or small figure.
+- Vertical distribution: content spreads evenly top to bottom inside cards and bands; side-by-side columns are centred on each other, no hole above the footer.
 - Carousels: one arrow at each edge; clicking the active tab pauses/resumes; ~12 s auto-advance.
 
 ## Phones: horizontal to vertical
