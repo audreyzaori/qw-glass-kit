@@ -1,11 +1,13 @@
 ---
 name: glass-kit
-description: Use when building or changing UI with qw-glass-kit (qw-* classes, tokens.css, glass.css, glass.js), or when applying its interface rules (contrast, tap targets, hover, glass transparency, carousels, theme toggle) to a static site.
+description: Use when building or changing UI with qw-glass-kit (qw-* classes, tokens.css, glass.css, glass.js), or when recreating this Liquid Glass GUI in another framework (React, Next.js, Vue, Svelte, Angular, Tailwind, native), or when applying its interface rules (contrast, tap targets, hover, glass transparency, carousels, theme toggle) to a static site.
 ---
 
 # qw-glass-kit
 
 A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/glass.css`, `src/glass.js`. Demo: `demo/index.html`.
+
+**Other frameworks** (React, Next.js, Vue, Svelte, Angular, Astro, Tailwind, native): read [recreate.md](recreate.md) first. It has every token value, component measurement, ARIA contract, behaviour as state, the per-framework mapping and a port checklist.
 
 ## Components
 

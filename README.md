@@ -83,7 +83,7 @@ npm run check:mobile   # phones portrait + landscape: overflow, 12px text, 44px 
 
 ## Claude Code
 
-`.claude/` ships a `glass-kit` skill with the rules above and a PostToolUse hook that runs the interface lint after every edit, so an agent working in a project that uses the kit keeps to them. A second skill, `glass-kit-audit`, audits a whole site against those rules (checks, screenshots, ranked findings) and turns the result into a fix plan.
+`.claude/` ships a `glass-kit` skill with the rules above and a PostToolUse hook that runs the interface lint after every edit, so an agent working in a project that uses the kit keeps to them. The skill also carries `recreate.md`, a framework-agnostic spec (tokens, measurements, ARIA, behaviours, React/Vue/Svelte/Angular/Tailwind/native mapping) for rebuilding the GUI outside plain HTML. A second skill, `glass-kit-audit`, audits a whole site against those rules (checks, screenshots, ranked findings) and turns the result into a fix plan.
 
 ## License
 
