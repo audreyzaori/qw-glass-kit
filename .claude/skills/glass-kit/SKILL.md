@@ -18,6 +18,7 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 | `.qw-dock` | carousel toolbar: `.qw-dock-toggle` (auto-advance) + `role=tablist` of `.qw-dock-tab`; `qwDock(el)` |
 | `.qw-arrow` | 44px round glass icon button |
 | `.qw-footer` | light footer band |
+| `.qw-menu` + `.qw-menu-list` | phone menu behind `.qw-menu-toggle`; `qwMenu(toggle)` handles `aria-expanded`, Escape, link tap, and closing past the breakpoint |
 | `.qw-nav-ico` | icon tile before a menu label (inline SVG, accent tint; solid on `aria-current`) |
 | `.qw-section-head` | section opener: `.qw-sh-badge` (section icon on an orbit ring), `h2`, `.qw-sh-rule`; `qwSectionHeads()` adds the scroll-in entrance |
 
