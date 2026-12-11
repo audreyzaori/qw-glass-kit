@@ -1,6 +1,6 @@
 # qw-glass-kit
 
-A small Liquid Glass / macOS-window GUI kit for plain HTML sites, extracted from [quantumwolf.org](https://quantumwolf.org). No framework, no build step: two CSS files and 2 KB of JS.
+A small Liquid Glass / macOS-window GUI kit for plain HTML sites, extracted from [quantumwolf.org](https://quantumwolf.org). No framework, no build step: two CSS files and about 6 KB of JS.
 
 ![Demo, light theme](docs/demo-light-1200.png)
 
@@ -25,8 +25,10 @@ Glass UIs look great and read badly: translucent surfaces let dark content pull 
 ...
 <script src="src/glass.js"></script>
 <script>
-  const { qwDock, qwTheme, qwSwitch, qwGlassBar } = window.qwGlassKit;
+  const { qwDock, qwTheme, qwSwitch, qwGlassBar, qwMenu, qwSectionHeads } = window.qwGlassKit;
   qwDock(document.querySelector('.qw-dock'));
+  qwMenu(document.querySelector('[data-qw-menu-toggle]'));
+  qwSectionHeads();
 </script>
 ```
 
@@ -38,6 +40,8 @@ See [`demo/index.html`](demo/index.html) for every component (`npm run demo`, th
 | macOS window card | `.qw-window`, `.qw-titlebar`, `.qw-traffic-lights`, `.qw-live-pill`, `.qw-spec-tag` |
 | Segmented switch | `.qw-switch` |
 | Buttons | `.qw-btn` + `-primary`, `-secondary`, `-on-color` |
+| Phone menu | `.qw-menu`, `.qw-menu-list`, `.qw-nav-ico` |
+| Section head | `.qw-section-head` |
 | Carousel dock | `.qw-dock`, `.qw-dock-toggle`, `.qw-dock-tab` |
 | Colour band | `.qw-color-band` |
 | Round glass button | `.qw-arrow` |
@@ -68,7 +72,8 @@ The kit is built wide-first but every component has a phone form, checked at 320
 ## Checks
 
 ```bash
-npm install            # playwright-core, for the contrast check only
+npm install            # playwright-core, for the browser checks and tests
+npm test               # unit tests: checker server, lint rules, hook, carousel, switch, theme
 npm run check          # interface lint: px fonts, px breakpoints, bare :hover, i18n parity
 npm run check:contrast # WCAG text contrast as painted, light/dark/Increase Contrast
 npm run check:mobile   # phones portrait + landscape: overflow, 12px text, 44px touch, no ellipsis cuts
