@@ -11,9 +11,8 @@
 // Needs Chrome: set CHROME=/path/to/chrome, or have a Playwright Chromium installed.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
-import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
+import { findChrome, serve } from './lib/env.mjs';
 import { fileURLToPath } from 'node:url';
 import { decodePng } from './lib/png.mjs';
 
@@ -32,35 +31,6 @@ const MODES = [
   { name: 'dark+more', theme: 'dark', contrast: 'more' },
 ].filter((m) => !arg('--theme') || m.theme === arg('--theme'));
 
-function findChrome() {
-  if (process.env.CHROME || process.env.CHROME_BIN) return process.env.CHROME || process.env.CHROME_BIN;
-  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH,
-    process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'ms-playwright') : path.join(os.homedir(), '.cache', 'ms-playwright')].filter(Boolean);
-  for (const r of roots) {
-    if (!fs.existsSync(r)) continue;
-    for (const d of fs.readdirSync(r).filter((n) => n.startsWith('chromium-')).sort().reverse()) {
-      for (const exe of [['chrome-win64', 'chrome.exe'], ['chrome-win', 'chrome.exe'], ['chrome-linux', 'chrome'], ['chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium']]) {
-        const p = path.join(r, d, ...exe);
-        if (fs.existsSync(p)) return p;
-      }
-    }
-  }
-  for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe']) if (fs.existsSync(p)) return p;
-  return undefined;
-}
-
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
-function serve() {
-  const server = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (p.endsWith('/')) p += 'index.html';
-    const f = path.join(SITE, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
-    if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
-    fs.createReadStream(f).pipe(res);
-  });
-  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
-}
 
 const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
@@ -138,7 +108,7 @@ svg text, svg tspan { fill: transparent !important; stroke: transparent !importa
 async function run() {
   const exe = findChrome();
   if (!exe) { console.error('check-contrast: no Chrome found (set CHROME=...)'); process.exit(2); }
-  const server = await serve();
+  const server = await serve(SITE);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ executablePath: exe, args: ['--force-color-profile=srgb', '--disable-lcd-text'] });
   const failures = [];
@@ -150,7 +120,9 @@ async function run() {
         const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce', contrast: mode.contrast });
         await ctx.addInitScript((theme) => { try { localStorage.setItem('theme', theme);  } catch {} }, mode.theme);
         const page = await ctx.newPage();
-        await page.goto(base + pg, { waitUntil: 'load' });
+        let res = null, why = '';
+    try { res = await page.goto(base + pg, { waitUntil: 'load' }); } catch (e) { why = e.message.split('\n')[0]; }
+    if (!res || !res.ok()) { console.error(`check-contrast: ${pg} did not load (${res ? res.status() : why}) - 404?`); await browser.close(); server.close(); process.exit(2); }
         await page.evaluate(() => document.fonts && document.fonts.ready);
         // Bring lazy and reveal-on-scroll content in, then return to the top.
         await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); });

@@ -13,9 +13,18 @@
     "check": "node tools/check-css.mjs .",
     "check:contrast": "node tools/check-contrast.mjs --root . --pages /demo/",
     "demo": "python -m http.server 8000",
-    "check:mobile": "node tools/check-mobile.mjs --root . --pages /demo/"
+    "check:mobile": "node tools/check-mobile.mjs --root . --pages /demo/",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
     "playwright-core": "^1.65.2"
+  },
+  "peerDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
   }
 }

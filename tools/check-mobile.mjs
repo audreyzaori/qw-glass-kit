@@ -9,9 +9,8 @@
 // Usage: node tools/check-mobile.mjs --root <dir> [--pages /,/about/] [--menu-toggle sel] [--menu sel] [--shots]
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
-import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
+import { findChrome, serve } from './lib/env.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
@@ -22,26 +21,6 @@ const MENU_TOGGLE = arg('--menu-toggle') || '[data-menu-toggle], [aria-controls]
 const MENU = arg('--menu') || '#mobile-nav, [data-qw-menu]';
 const SIZES = [[320, 640], [360, 780], [390, 844], [430, 932], [844, 390], [932, 430]];
 
-function findChrome() {
-  if (process.env.CHROME) return process.env.CHROME;
-  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'ms-playwright') : path.join(os.homedir(), '.cache', 'ms-playwright')].filter(Boolean);
-  for (const r of roots) {
-    if (!fs.existsSync(r)) continue;
-    for (const d of fs.readdirSync(r).filter((n) => n.startsWith('chromium-')).sort().reverse())
-      for (const exe of [['chrome-win64', 'chrome.exe'], ['chrome-win', 'chrome.exe'], ['chrome-linux', 'chrome']]) { const p = path.join(r, d, ...exe); if (fs.existsSync(p)) return p; }
-  }
-  return ['/usr/bin/google-chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => fs.existsSync(p));
-}
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.pdf': 'application/pdf' };
-const serve = () => new Promise((resolve) => {
-  const s = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
-    const f = path.join(SITE, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
-    if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
-  });
-  s.listen(0, '127.0.0.1', () => resolve(s));
-});
 
 function audit() {
   const vw = document.documentElement.clientWidth;
@@ -75,7 +54,7 @@ function audit() {
 
 const exe = findChrome();
 if (!exe) { console.error('check-mobile: no Chrome found (set CHROME=...)'); process.exit(2); }
-const server = await serve();
+const server = await serve(SITE);
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: exe });
 const issues = new Map();
@@ -83,9 +62,10 @@ if (argv.includes('--shots')) fs.mkdirSync(OUT, { recursive: true });
 try {
   for (const pg of PAGES) for (const [w, h] of SIZES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
-    await ctx.addInitScript(() => { try {  } catch {} });
     const page = await ctx.newPage();
-    await page.goto(base + pg, { waitUntil: 'load' });
+    let res = null, why = '';
+    try { res = await page.goto(base + pg, { waitUntil: 'load' }); } catch (e) { why = e.message.split('\n')[0]; }
+    if (!res || !res.ok()) { console.error(`check-mobile: ${pg} did not load (${res ? res.status() : why}) - 404?`); await browser.close(); server.close(); process.exit(2); }
     await page.waitForTimeout(500);
     const found = [];
     const docH = await page.evaluate(() => document.documentElement.scrollHeight);

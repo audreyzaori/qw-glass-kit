@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Fast interface lint for a static site folder (no browser, < 1 s).
 // Usage: node tools/check-css.mjs <dir> [--quiet] [--update-baseline]
-// Usage: node scripts/check-site.mjs [--quiet] [--update-baseline]
 //   Exit 1 on any ERROR that is not in css-baseline.json (known debt that predates
 //   this check). Fixing a baseline issue is always welcome: rerun with --update-baseline to shrink it.
 // Rules (see .claude/skills/glass-kit):
@@ -76,7 +75,7 @@ if (fs.existsSync(i18nFile)) {
   try {
     vm.runInNewContext(fs.readFileSync(i18nFile, 'utf8'), ctx, { timeout: 2000 });
   } catch (e) {
-    errors.push(`site/i18n.js i18n-load  could not evaluate: ${e.message}`);
+    errors.push(`${rel(i18nFile)} i18n-load  could not evaluate: ${e.message}`);
   }
   const flat = (o, pre = '', out = new Map()) => {
     for (const [k, v] of Object.entries(o || {})) {
@@ -86,20 +85,15 @@ if (fs.existsSync(i18nFile)) {
     }
     return out;
   };
-  for (const name of ['__I18N']) {
-    const t = win[name];
-    if (!t) continue;
+  const t = win.__I18N;
+  if (t) {
     const langs = Object.keys(t).map((l) => [l, flat(t[l])]); // every language must have every key
     const all = new Set(langs.flatMap(([, m]) => [...m.keys()]));
     for (const key of all) {
       const missing = langs.filter(([, m]) => !m.has(key)).map(([l]) => l);
-      if (missing.length) errors.push(`site/i18n.js i18n-parity  ${name}.${key} missing in ${missing.join(', ')}`);
-      else if (false) {
-        const lens = new Set(langs.map(([, m]) => m.get(key)).filter((v) => typeof v === 'number'));
-        if (lens.size > 1) errors.push(`site/i18n.js i18n-parity  ${name}.${key} has different list lengths per language`);
-      }
+      if (missing.length) errors.push(`${rel(i18nFile)} i18n-parity  __I18N.${key} missing in ${missing.join(', ')}`);
     }
-    if (name === '__I18N') en = langs[0][1];
+    en = langs[0][1];
   }
 }
 
@@ -122,17 +116,23 @@ for (const f of files.filter((f) => f.endsWith('.html'))) {
 }
 
 // ---------- baseline ----------
+// Known debt is stored as { "<error without line number>": count }. A file may keep the old count
+// of an error, but one more of the same kind is new.
 const BASELINE = path.join(ROOT, 'css-baseline.json');
 const keyOf = (e) => e.replace(/^([^:\s]+):\d+/, '$1'); // drop line numbers, they drift
+const tally = (list) => list.reduce((m, e) => m.set(keyOf(e), (m.get(keyOf(e)) || 0) + 1), new Map());
 if (process.argv.includes('--update-baseline')) {
-  fs.writeFileSync(BASELINE, JSON.stringify([...new Set(errors.map(keyOf))].sort(), null, 2) + '\n');
+  fs.writeFileSync(BASELINE, JSON.stringify(Object.fromEntries([...tally(errors)].sort()), null, 2) + '\n');
   console.log(`check-css: baseline written with ${errors.length} known issue(s)`);
   process.exit(0);
 }
-const known = new Set(fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : []);
-const fresh = errors.filter((e) => !known.has(keyOf(e)));
+const saved = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+const allowed = new Map(Array.isArray(saved) ? saved.map((k) => [k, Infinity]) : Object.entries(saved)); // legacy array: any count
+const seen = new Map();
+const fresh = errors.filter((e) => { const k = keyOf(e); const n = (seen.get(k) || 0) + 1; seen.set(k, n); return n > (allowed.get(k) || 0); });
 const old = errors.length - fresh.length;
-const fixed = [...known].filter((k) => !errors.some((e) => keyOf(e) === k)).length;
+const now = tally(errors);
+const fixed = [...allowed].filter(([k, n]) => (now.get(k) || 0) < n).length;
 
 const out = [...fresh.map((e) => `ERROR ${e}`), ...(quiet ? [] : warnings.map((w) => `WARN  ${w}`))];
 for (const l of out) console.log(l);

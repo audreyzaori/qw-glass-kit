@@ -1,4 +1,4 @@
-/* qw-glass-kit · behaviour (no dependencies, ~2 KB)
+/* qw-glass-kit · behaviour (no dependencies, ~6 KB)
    qwDock(root, { autoplayMs }) : tabs + slides + auto-advance toggle
    qwTheme(button)              : light/dark toggle that remembers the choice
    qwSwitch(group)              : segmented single-choice buttons
@@ -17,7 +17,8 @@
     const ms = opts.autoplayMs || 7000;
     let idx = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
     let userPaused = reduced();          // never auto-advance for people who asked for less motion
-    let hoverPaused = false;
+    let pointerIn = false;
+    let focusIn = false;
     let timer = null;
     root.style.setProperty('--qw-autoplay-ms', `${ms}ms`);
 
@@ -34,7 +35,7 @@
     }
     function schedule() {
       clearInterval(timer);
-      const running = !userPaused && !hoverPaused;
+      const running = !userPaused && !pointerIn && !focusIn && !document.hidden;
       root.classList.toggle('qw-is-autoplaying', running);
       // A toggle keeps one name; aria-pressed carries the state and CSS swaps the decorative icon.
       if (toggle) toggle.setAttribute('aria-pressed', String(!userPaused));
@@ -52,11 +53,11 @@
     toggle?.addEventListener('click', () => { userPaused = !userPaused; schedule(); });
     // WCAG 2.2.2: pause while the person is pointing at or focused inside the carousel.
     const scope = opts.pauseScope || root.closest('[data-qw-carousel]') || root;
-    scope.addEventListener('pointerenter', () => { hoverPaused = true; schedule(); });
-    scope.addEventListener('pointerleave', () => { hoverPaused = false; schedule(); });
-    scope.addEventListener('focusin', () => { hoverPaused = true; schedule(); });
-    scope.addEventListener('focusout', (e) => { if (!scope.contains(e.relatedTarget)) { hoverPaused = false; schedule(); } });
-    document.addEventListener('visibilitychange', () => { hoverPaused = document.hidden; schedule(); });
+    scope.addEventListener('pointerenter', () => { pointerIn = true; schedule(); });
+    scope.addEventListener('pointerleave', () => { pointerIn = false; schedule(); });
+    scope.addEventListener('focusin', () => { focusIn = true; schedule(); });
+    scope.addEventListener('focusout', (e) => { if (!scope.contains(e.relatedTarget)) { focusIn = false; schedule(); } });
+    document.addEventListener('visibilitychange', schedule);
     select(idx, false);
     return { select, next: () => select(idx + 1, false), prev: () => select(idx - 1, false) };
   }
@@ -80,15 +81,16 @@
   qwTheme.restore = () => {
     let t = null;
     try { t = localStorage.getItem('theme'); } catch {}
-    document.documentElement.dataset.theme = t || (global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = (t === 'dark' || t === 'light') ? t : (global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   };
 
   function qwSwitch(group, onChange) {
     // Several groups can share a name (header + phone menu); they stay in sync by value.
+    const val = (x) => x.value || x.textContent.trim();
     const items = () => [...document.querySelectorAll(`[data-qw-switch="${group.dataset.qwSwitch}"] button`)];
     group.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-      items().forEach((o) => o.setAttribute('aria-pressed', String(o.value === b.value)));
-      onChange?.(b.value || b.textContent.trim());
+      items().forEach((o) => o.setAttribute('aria-pressed', String(val(o) === val(b))));
+      onChange?.(val(b));
     }));
   }
 
