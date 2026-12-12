@@ -55,6 +55,11 @@ Why the odd values: `--accent` `#0071E3` is only 4.3:1 as small text, so small t
 - Units: `font-size` in rem, breakpoints in em (`40em` = phone, `30em` = narrow phone, landscape phone = `(orientation: landscape) and (max-height: 32em)`). Text floor `0.75rem`.
 - `:hover` only inside `@media (hover: hover)`. Touch sizing inside `@media (pointer: coarse)`, placed last so it wins.
 
+**Icons and money** (rules 25 and 26 in `SKILL.md`), in every component built below:
+
+- No component is text alone: pair the text with an inline SVG icon (`aria-hidden="true"`, one stroke style, same meaning means same icon).
+- Every amount shows `$`, plus the currency code where more than one currency can appear (`$18.29 MXN`). Format through one helper so no screen can skip it.
+
 ## 3. Components (anatomy, measurements, states)
 
 Measurements are the contract; class names are not. Rename freely, keep the numbers and the ARIA.

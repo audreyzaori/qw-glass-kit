@@ -37,6 +37,11 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 9. **Carousels**: tabs have `aria-controls` to `role=tabpanel` slides; roving tabindex; Arrow/Home/End keys; auto-advance pauses on hover, focus and hidden tab (WCAG 2.2.2) and never runs with reduced motion.
 10. **Theme**: restore before first paint (inline script in `<head>`), suppress transitions for the swap frame (`html.qw-theme-switching`).
 
+## Icons and money
+
+25. **Never text alone in a component.** Every component (title bar, card head, button, chip, stat, list row, table head, field label, empty state, notice, menu item) pairs its text with an icon. Inline SVG, one stroke style, `aria-hidden="true"`: the icon supports the words and never replaces them. Same meaning, same icon everywhere. A paragraph inside a component is covered by one icon at its start, not one per sentence.
+26. **Money always shows its symbol.** Every amount carries `$` and, where more than one currency can appear, the code: `$14,896.00 USD`, `$18.29 MXN`. That includes totals, unit prices, inputs, placeholders (`$[amount]`), tables and messages. Negative: "− $13,104". Components that talk about money without a figure (receivables, payments, cost, price, margin) use a money icon. Percentages and counts are not money.
+
 ## Polish (taste rules from quantumwolf.org)
 
 - No decorative chrome or robotic labels: no fake window dots, no "SPEC //" tags, no uppercase-mono captions. Sentence case.
