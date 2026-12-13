@@ -55,7 +55,12 @@
     const scope = opts.pauseScope || root.closest('[data-qw-carousel]') || root;
     scope.addEventListener('pointerenter', () => { pointerIn = true; schedule(); });
     scope.addEventListener('pointerleave', () => { pointerIn = false; schedule(); });
-    scope.addEventListener('focusin', () => { focusIn = true; schedule(); });
+    // Only keyboard focus pauses: a mouse click also moves focus, and pausing on it left "resume" stuck until focus left.
+    scope.addEventListener('focusin', (e) => {
+      let kb = true;
+      try { kb = e.target.matches(':focus-visible'); } catch { /* old browsers: treat as keyboard focus */ }
+      if (kb) { focusIn = true; schedule(); }
+    });
     scope.addEventListener('focusout', (e) => { if (!scope.contains(e.relatedTarget)) { focusIn = false; schedule(); } });
     document.addEventListener('visibilitychange', schedule);
     select(idx, false);

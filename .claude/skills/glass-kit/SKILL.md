@@ -116,7 +116,7 @@ The loop that shipped quantumwolf.org. Use it for every UI change on a site buil
 - A canvas measured while it is `display: none` reports 0x0 and draws nothing. Add the class that shows it before measuring.
 - The `requestAnimationFrame` timestamp can be older than a `performance.now()` taken just before it, so the first `dt` can be negative. Clamp it at 0, or eased values go below 0 and index `path[-1]`.
 - Symbols like ⏸ ▶ are missing from many web fonts and render as tofu squares. Draw control glyphs with CSS or inline SVG.
-- Pausing auto-advance on every `focusin` also pauses on a mouse click, so "resume" stays paused until focus leaves. Pause only for `:focus-visible` focus. (`qwDock` in `src/glass.js` still pauses on any `focusin`.)
+- Pausing auto-advance on every `focusin` also pauses on a mouse click, so "resume" stays paused until focus leaves. Pause only for `:focus-visible` focus (`qwDock` does).
 - One component's phone rules can sit in several media blocks and fight each other. Grep the selector across the whole stylesheet before changing it.
 - An anchor to an element inside a clipped (`overflow: hidden`) carousel scrolls the viewport sideways and breaks transform maths. Reset `viewport.scrollLeft = 0` after jumping.
 - A `<button>` styled as a text link must use `font-family: inherit`, not `font: inherit`, which resets the link weight.
