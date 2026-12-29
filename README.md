@@ -13,6 +13,7 @@ Glass UIs look great and read badly: translucent surfaces let dark content pull 
 - Every control is at least **44x44px**, with a visible focus ring.
 - Sizes in **rem**, breakpoints in **em**: the browser text-size setting scales the whole layout.
 - Hover styles only on devices that can hover.
+- No component is text alone: text is paired with an icon, and every amount of money shows its `$` symbol.
 - Phones are designed, not squeezed: no sideways scroll, a 12px text floor, 44px touch targets, no text cut off with an ellipsis, two-column menus in landscape.
 - The carousel dock follows the WAI-ARIA tabs pattern, pauses on hover and focus, and never auto-advances with reduced motion.
 

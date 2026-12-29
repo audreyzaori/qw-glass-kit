@@ -38,7 +38,7 @@ Foundations first, so polish does not hide a blocker:
 3. **Writing**: sentence case, no em dashes, no robotic labels, errors that say how to recover.
 4. **Typography**: rem sizes, 12px floor, measure 62-70ch, `text-wrap`.
 5. **Colour and glass**: tokens only, `-ink` tokens for small coloured text, glass opacity >= 0.84, solid under `prefers-contrast` and `prefers-reduced-transparency`.
-6. **Polish**: the glass-kit Polish list (equal padding, centred controls, one-line title bars, pill selectors, text paired with an anchor).
+6. **Polish**: the glass-kit Polish list (equal padding, centred controls, one-line title bars, pill selectors, text paired with an anchor), plus rules 25 and 26: list every component that is text alone and every amount without `$`.
 7. **Motion**: purpose, duration, pauses (WCAG 2.2.2).
 
 If the `interfaces` plugin is installed (`npx skills add jakubkrehel/skills`, or the `interfaces@interfaces` plugin), run `better-interface` for the cross-discipline pass and merge its findings here. If it is not, say which domains got only the glass-kit pass.
