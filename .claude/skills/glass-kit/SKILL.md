@@ -1,11 +1,13 @@
 ---
 name: glass-kit
-description: Use when building or changing UI with qw-glass-kit (qw-* classes, tokens.css, glass.css, glass.js), or when recreating this Liquid Glass GUI in another framework (React, Next.js, Vue, Svelte, Angular, Tailwind, native), or when applying its interface rules (contrast, tap targets, hover, glass transparency, carousels, theme toggle) to a static site.
+description: Use when building or changing UI with qw-glass-kit (qw-* classes, tokens.css, glass.css, glass.js), or when recreating this Liquid Glass GUI in another framework (React, Next.js, Vue, Svelte, Angular, Tailwind, native), or when applying its interface rules (contrast, tap targets, hover, glass transparency, carousels, theme toggle, scroll and canvas animation) to a static site.
 ---
 
 # qw-glass-kit
 
-A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/glass.css`, `src/glass.js`. Demo: `demo/index.html`.
+A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/glass.css`, `src/glass.js`. Demo: `demo/index.html`. Optional animation layer: `src/motion.css`, `src/motion.js`, demo `demo/motion.html`.
+
+**Adding or changing an animation**: read [motion.md](motion.md) first. It says which one fits the purpose, how to mark it up and the contract all of them keep.
 
 **Other frameworks** (React, Next.js, Vue, Svelte, Angular, Astro, Tailwind, native): read [recreate.md](recreate.md) first. It has every token value, component measurement, ARIA contract, behaviour as state, the per-framework mapping and a port checklist.
 
@@ -23,6 +25,14 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 | `.qw-menu` + `.qw-menu-list` | phone menu behind `.qw-menu-toggle`; `qwMenu(toggle)` handles `aria-expanded`, Escape, link tap, and closing past the breakpoint |
 | `.qw-nav-ico` | icon tile before a menu label (inline SVG, accent tint; solid on `aria-current`) |
 | `.qw-section-head` | section opener: `.qw-sh-badge` (section icon on an orbit ring), `h2`, `.qw-sh-rule`; `qwSectionHeads()` adds the scroll-in entrance |
+| `.qw-segnav` | the bar's nav as one track; `qwPill(nav, { hover: 'a' })` slides the highlight, `qwSpy(nav)` marks the section being read |
+| `.qw-shortcuts` | one `<details>` per kind of visitor, each with a panel of what that visitor needs; `qwShortcuts(el)` |
+| `qwBarFit(bar)` | measures the bar and collapses it to the menu button when it does not fit (`html.qw-bar-collapsed`) |
+| `.qw-filter` + `qwFilter` | filter pills with icons, spoken status, `?filter=` in the URL |
+| `.qw-deck` + `qwDeck` | swipeable cards with neighbours peeking, counter, figures loaded on approach |
+| `.qw-bento`, `.qw-well` | card with a lit top edge; recessed box inside it |
+| `.qw-doors` | two equal cards on a colour band, actions on one line |
+| `.qw-kpis`, `.qw-bars`, `.qw-callout`, `.qw-code`, `.qw-toc` | article parts; `qwCopy(btn)`, `qwSpy(toc)` |
 
 ## Rules every change keeps
 
@@ -55,7 +65,7 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 
 - Neutrals plus **one** accent blue (dark theme `#2997FF`, light `#0071E3`). No neon, no rainbow or plasma/orange ramps, no extra hues for decoration.
 - A warm tone (muted amber, through the `-ink` token for text) is only for signals: a status, a warning, a highlight that means something.
-- Colour bands and gradients stay in the accent family (a three-stop deep-blue sweep worked; gold and terracotta were tried and dropped).
+- Colour bands and gradients stay in the accent family (deep blue to accent blue; the earlier blue-to-purple band is gone; gold and terracotta were tried and dropped).
 - Brand logos and tool icons keep their **full colour**. Desaturating them to calm the page made it look sad; calm the page around them instead.
 
 ## Backdrop canvases (decorative motion behind a section)
@@ -64,6 +74,7 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 - Cards over a live backdrop turn to glass only while the canvas runs (a class like `html.<name>-live` set by the script); a soft scrim sits under the section head. Increase Contrast makes them opaque.
 - Reduced motion or the site's motion pause draws the finished frame once. Nothing loops: the animation is tied to scroll or a one-off story and stops a few seconds after scrolling stops (WCAG 2.2.2 then needs no pause control).
 - Size the canvas only once it is displayed (see Known quirks) and clamp frame deltas at 0.
+- `qwNetwork`, `qwCurves`, `qwSurface` and `qwClimb` do all of this. A first pass is usually too faint: check that the drawing is visible in both themes before calling it subtle.
 
 ## Phones: horizontal to vertical
 
@@ -81,8 +92,26 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 23. **Section labels** are sentence case: a small number chip in page order (01, 02, ...) and the label as words. No uppercase mono, no `//`. Keep the number out of the translation strings and renumber when sections move.
 25. **Carousel controls stay together on phones.** On phones, touch tablets and landscape phones, previous, pause, counter and next sit in one centred glass pill (dots hidden; the counter says where you are). Never leave arrows in the card corners with a lone pause button. On wider screens the pill can be `display: contents` so the arrows go back to the card edges.
 26. **Translated labels can wrap the header.** Longer labels (Spanish, German) can push the nav onto a second row at widths the English layout fits (quantumwolf.org: about 1200 to 1360px). Measure in JS whether the bar wraps and, if it does, collapse it to the menu button (`html.nav-fit-collapsed`); never let it break into two rows. Check every language at 1200 to 1400px.
+27. **A menu that collapses must be measured.** `qwBarFit` does what rule 26 asks. Before adding a link to the bar, check the width at which each language collapses: one more link can push the longest language to the menu button on every laptop. If it does, put the link in the menu and the footer.
 16. **Landscape phones** are ~390px tall: menus go two-column (`.qw-menu-list`), sticky bars stay slim.
 17. Check portrait 320/360/390/430 and landscape 844x390/932x430, with the menu open too: `npm run check:mobile`.
+
+## Header and wayfinding
+
+28. **One segmented menu.** The nav is a single track with one highlight. It slides to whatever you point at or focus and returns to where you are, with a soft accent shadow. Under reduced motion it jumps.
+29. **"Where you are" is a line, not a ratio.** The current section is the one crossing 40% of the window height. Comparing visible ratios skips tall sections.
+30. **Shortcuts by visitor.** When a site serves two audiences (someone hiring, someone buying), give each a button with its own short panel, first in the phone menu. Each row says what it is and why it helps. They replace a lone call-to-action in the bar, not add to it.
+31. **The bar shows the short form, the menu the long one.** Language codes in the bar, full names in the menu. Drop decoration before dropping links.
+
+## Pages: what goes where
+
+32. **The homepage is a cover you can explore.** Promise, two paths, proof, everything in one deck, contact. Detail lives on its own page and every card links to it. Keep old `#anchor` links working when a section moves (redirect in the head script).
+33. **Open with the visitor's problem.** Each case: the problem in their words as the heading, one figure, one number, one link. Not the project's name.
+34. **One deck for everything**, filtered by field, instead of several carousels. Cards stay short: category, title, one plain sentence, one number, one figure, one link.
+35. **Neighbouring sections alternate** `--bg` and `--surface`, so each reads as its own block.
+36. **Closing band: two equal doors.** One per audience, same size, actions on the same line. No logo floating beside them; the footer already carries it.
+37. **Counts agree.** If two pages count the same things, they show the same number, or say why they differ.
+38. **Say only what is true.** Every figure traces to a source the owner confirmed; demo figures are labelled as examples. Services, dates and roles nobody confirmed get asked, not assumed.
 
 ## Section heads: attention resets, not dividers
 
@@ -92,10 +121,18 @@ A Liquid Glass / macOS-window kit for plain HTML sites: `src/tokens.css`, `src/g
 
 ## Checks
 
-- `npm run check` → `tools/check-css.mjs <dir>`: px font sizes, px breakpoints, bare `:hover`, i18n key parity if `i18n.js` defines `window.__I18N`, em dashes in copy (warning). Runs after every edit via the PostToolUse hook.
+- `npm run check` → `tools/check-css.mjs <dir>`: px font sizes, text under 12px, px breakpoints, bare `:hover`, i18n key parity if `i18n.js` defines `window.__I18N`, em dashes in copy (warning). Runs after every edit via the PostToolUse hook.
 - `npm run check:contrast` → `tools/check-contrast.mjs --root <dir> --pages /,/about/`: Playwright reads each visible text colour, hides all text, screenshots, and compares against the painted pixels behind it, in light, dark, and both with Increase Contrast. Works on glass and SVG labels.
 - `npm run check:mobile` → `tools/check-mobile.mjs --root <dir> --pages /`: overflow, 12px text, 44px touch targets, ellipsis truncation, menu fit, at six phone sizes.
 - Both support a baseline file for debt that predates adoption (`--update-baseline`). Shrink it, never grow it to pass.
+
+## Guards (copy them into the site's repo)
+
+- `.claude/hooks/guard-release.mjs`: asks before a push to a live branch, a merge, a force-push or a deploy command. `.claude/release-guard.json` names the branches and commands. It is a reminder; branch protection is what enforces it.
+- `.claude/hooks/guard-generated.mjs`: denies hand edits to generated files (listed in the same JSON) and to `<!-- GENERATED:name:START -->` blocks.
+- `.claude/hooks/session-start.mjs`: tells each session its branch, whether main moved, and what goes live.
+- `templates/githooks/pre-push`: runs the checks before a push to main.
+- `templates/github/site.yml`: checks and a preview link on every PR, deploy from main only if the checks pass.
 
 ## Workflow: from plan to live
 
@@ -107,11 +144,17 @@ The loop that shipped quantumwolf.org. Use it for every UI change on a site buil
 4. **Checks.** `npm run check`, `npm run check:contrast`, `npm run check:mobile`: green, or only baseline issues. Screenshots in light, dark and 390px.
 5. **PR with preview.** Push the branch and open a PR. Let CI rerun the checks and publish a preview of the branch that leaves the live site alone (on Cloudflare Workers: `wrangler versions upload --preview-alias pr-<n>`, link posted on the PR). Open the preview yourself (if your sandbox can't reach the preview or live host, serve the folder locally and render it with Playwright and system Chrome, and say the preview was not opened), then send the owner the PR, the preview link, screenshots and the checks' result, and ask before merging.
 6. **Merge.** Only with the owner's go-ahead for this release (a yes for one PR does not cover the next); on most setups merging to main deploys. Squash-merge. If another PR landed while this one was open, rebase onto `origin/main`, rerun the checks and merge only when CI is green again: PRs that each append a block to the end of the same stylesheet conflict there.
-7. **Confirm the deploy.** Watch the deploy job until it succeeds and note the version it prints.
+7. **Confirm the deploy.** Watch the deploy job until it succeeds and note the version it prints. A failed or flaky check skips the deploy without an error on the site: check that the deploy job itself ran, and rerun the failed job once if it was only a timing limit on a slow runner.
 8. **Hard refresh.** Open the live site with a hard refresh (Ctrl+Shift+R / Cmd+Shift+R; bump the `?v=` on favicons, the link-preview image and other long-cached assets) and check the changed sections in light, dark and at phone width. A soft reload can show cached CSS/JS and look like a failed deploy.
 9. **Record.** Note date, PR, commit, deployed version and anything left open where the project keeps its log.
 
 ## Known quirks (add new ones here)
+
+- An open phone menu pushes the page down, so a section observer fires. Don't treat that as the visitor moving.
+- `overflow: hidden` on an ancestor turns off `position: sticky`; `overflow: clip` does not.
+- A leftover `transform` or `will-change` on a section wrapper breaks `position: fixed` inside it and blurs text. Clear it when the section is at rest.
+- The same inline SVG twice on a page shares `clipPath` and gradient ids. Load figures with `<img>` or suffix the ids.
+- A `.qw-menu-toggle` that is also a `.qw-arrow` was shown on wide screens because `.qw-arrow` comes later in the file. The fix lives in the wide media query.
 
 - A canvas measured while it is `display: none` reports 0x0 and draws nothing. Add the class that shows it before measuring.
 - The `requestAnimationFrame` timestamp can be older than a `performance.now()` taken just before it, so the first `dt` can be negative. Clamp it at 0, or eased values go below 0 and index `path[-1]`.

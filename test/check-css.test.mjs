@@ -37,3 +37,7 @@ test('i18n key missing in a language fails', () => {
   const r = lint({ 'i18n.js': "window.__I18N={en:{a:'x'},es:{}};" }).first;
   assert.equal(r.status, 1); assert.match(r.stdout, /i18n-parity/);
 });
+test('text under 12px fails', () => {
+  const r = lint({ 'a.css': 'p{font-size:.7rem}\nq{font-size:0.75rem}' }).first;
+  assert.equal(r.status, 1); assert.match(r.stdout, /css-tiny-font/); assert.match(r.stdout, /1 new error/);
+});

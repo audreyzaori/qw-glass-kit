@@ -5,6 +5,7 @@
 //   this check). Fixing a baseline issue is always welcome: rerun with --update-baseline to shrink it.
 // Rules (see .claude/skills/glass-kit):
 //   css-px-font      font-size must be rem/em/%/clamp of rem (browser text size must scale the site)
+//   css-tiny-font    no font-size under 0.75rem (12px)
 //   css-px-media     width breakpoints in em, not px
 //   css-bare-hover   :hover only inside @media (hover: hover)
 //   i18n-parity      (if <dir>/i18n.js defines window.__I18N) every key exists in every language
@@ -39,6 +40,8 @@ for (const f of files.filter((f) => f.endsWith('.css'))) {
   const css = raw.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')); // keep offsets
   for (const m of css.matchAll(/font-size\s*:\s*([^;}]*)/g)) {
     if (/\d(\.\d+)?px/.test(m[1])) errors.push(`${rel(f)}:${lineOf(css, m.index)} css-px-font  font-size: ${m[1].trim()} (use rem)`);
+    const rem = m[1].match(/^\s*([\d.]+)rem\s*(!important)?\s*$/);
+    if (rem && Number(rem[1]) < 0.75) errors.push(`${rel(f)}:${lineOf(css, m.index)} css-tiny-font  font-size: ${m[1].trim()} (12px floor: 0.75rem)`);
   }
   for (const m of css.matchAll(/@media[^{]*\b(min|max)-width\s*:\s*[\d.]+px/g)) {
     errors.push(`${rel(f)}:${lineOf(css, m.index)} css-px-media  ${m[0].trim()} (use em)`);

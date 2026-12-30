@@ -31,10 +31,14 @@ Port them as CSS custom properties on `:root` / `[data-theme="dark"]`, whatever 
 | `--glass-border` | `rgba(255,255,255,.72)` | `rgba(255,255,255,.14)` | |
 | `--glass-blur` | `saturate(180%) blur(22px)` | same | `backdrop-filter` |
 | `--pill-track` | `rgba(120,120,128,.14)` | `rgba(120,120,128,.24)` | switch track, hover fill |
+| `--well` | `#F2F4F8` | `#0F1014` | recessed box inside a card |
+| `--specular` | `rgba(255,255,255,.95)` | `rgba(255,255,255,.14)` | 1px lit top edge of a bento card |
+| `--pill-bg` | `--surface` | `#3A3A40` | sliding highlight |
+| `--pill-shadow` | `0 1px 2px rgba(0,0,0,.10), 0 6px 18px rgba(0,113,227,.30)` | `inset 0 1px 0 rgba(255,255,255,.16), 0 4px 20px rgba(41,151,255,.42)` | |
 | `--shadow-card` | `0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05)` | `0 2px 8px rgba(0,0,0,.32), 0 12px 32px rgba(0,0,0,.42)` | |
 | `--shadow-glass` | `0 1px 3px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.09)` | `0 4px 16px rgba(0,0,0,.45), 0 16px 40px rgba(0,0,0,.55)` | |
 
-Theme-independent: `--radius-sm 8px`, `--radius-md 14px`, `--radius-lg 22px`, `--radius-xl 26px`, `--radius-pill 999px`, `--tap 44px`, `--ease-out cubic-bezier(.22,1,.36,1)`, `--duration-fast 160ms`, `--duration-med 240ms`.
+Theme-independent: `--radius-sm 8px`, `--radius-md 14px`, `--radius-lg 22px`, `--radius-xl 26px`, `--radius-pill 999px`, `--tap 44px`, `--ease-out cubic-bezier(.22,1,.36,1)`, `--ease-pill cubic-bezier(.3,1.45,.5,1)`, `--duration-fast 160ms`, `--duration-med 240ms`.
 
 Fonts: `--font-display` Jost (fallback Century Gothic, Futura, system), `--font-sans` system UI stack, `--font-mono` JetBrains Mono. Self-host the woff2 files; no font CDN.
 
@@ -67,11 +71,17 @@ Measurements are the contract; class names are not. Rename freely, keep the numb
 | **Live pill** | pill, padding `4px 12px`, `--bg`, hairline, mono `0.75rem`, `--ink-secondary`; dot 7px `--live` with a 3px `rgba(48,209,88,.22)` ring. | Wraps on phones instead of truncating. |
 | **Segmented switch** | track: pill, 3px padding, 2px gap, `--pill-track`. Items 36x36 (44x44 on coarse pointer), padding `0 10px`, `600 0.8125rem` sans, `--ink-secondary`. Selected: `--surface`, `--ink`, `0 1px 3px rgba(0,0,0,.12)`. | `role="group"` + `aria-label`; each item `aria-pressed`. Several copies of one switch (bar + menu) stay in sync by value. |
 | **Buttons** | 44px min height, padding `0 22px`, pill, `600 0.9375rem/1.2` display font, 8px icon gap, transition bg/border `--duration-fast --ease-out`. Primary: `--btn-primary-*`. Secondary: `--surface`, `--ink`, `--border-strong` edge (hover edge `--ink-muted`). On colour: `rgba(0,0,0,.14)` bg, white text, `rgba(255,255,255,.6)` edge (hover `.24`). | Rows stack full width at <= 30em. Never lighten behind white text. |
-| **Colour band** (CTA) | `linear-gradient(135deg, #0066CC, #5856D6)`, white text (>= 5.1:1 end to end), paragraphs `rgba(255,255,255,.95)`, padding `48px 52px` (phones `32px 24px`), `--radius-xl`. | Only `-on-color` buttons inside. |
+| **Colour band** (CTA) | `linear-gradient(135deg, #004A99, #0066CC)`, white text (>= 5.5:1 end to end), paragraphs `rgba(255,255,255,.95)`, padding `48px 52px` (phones `32px 24px`), `--radius-xl`. | Only `-on-color` buttons inside. |
 | **Dock** (carousel controls) | glass pill, padding `8px 12px`, gap 12px, `overflow-x:auto` with hidden scrollbar (scrolls inside, never the page). Toggle: 44px, `--bg`, hairline, mono `500 0.75rem`. Tabs: 44px, padding `0 14px`, `600 0.8125rem` display, `--ink-secondary`; selected = `--ink` bg, `--surface` text. Progress bar under the selected tab: 36x2.5px, track `color-mix(currentColor 25%)`, fill `currentColor`, `scaleX(0→1)` over the autoplay time, linear; hidden with reduced motion. | `role="toolbar"`; tabs `role="tab"` in a `role="tablist"`, `aria-selected`, `aria-controls` to `role="tabpanel"` slides, roving tabindex, Arrow/Home/End. Toggle keeps one name, `aria-pressed` = playing; only the play/pause icon swaps. Section is `aria-roledescription="carousel"`. Hidden slides are `hidden` + `inert`. |
 | **Arrow / icon button** | 44x44 circle, glass bg/border/shadow/blur, `--ink`; hover `--glass-bg-strong`. | Needs `aria-label`. Theme button: no `aria-pressed`, label names the action ("Switch to dark theme"), sun/moon icon swaps by theme. |
 | **Footer** | flex wrap, space-between, gap `16px 32px`, padding `28px 0 max(40px, env(safe-area-inset-bottom))`, top hairline, `--ink-muted`, `0.875rem`. Links 44x44 min. Phones: centred. | Page tokens, not dark-band tokens. |
 | **Section head** | centred. Badge 74px circle, `--glass-bg`, `--pill-track` edge, `--accent-ink` 34px icon, a tilted orbit (122x40 ellipse, 1.5px, 45% opacity, -20deg) with a 7px node. Label: number chip (mono 0.75rem, `--accent-tint`, pill) + sentence-case words in `--accent-ink`. Rule under the h2: 56x3px `--accent`, 14px gap. | Entrance replays each time it scrolls into view (>= 30% visible): badge scale .55→1 and orbit spins in (720ms `--ease-out`), h2 fades/rises 14px (delay 200ms), rule `scaleX(0→1)` (delay 380ms). Only transform and opacity; nothing loops. Reduced motion, paused motion or no JS: finished state. |
+| **Segmented menu** | pill track, 3px padding, `--pill-track`; links 38px (44px hit area, 44px on touch), padding `0 14px`, `500 0.9375rem` display. One absolutely placed highlight: `--pill-bg`, `--pill-shadow`, moves `transform` and `width` in 420ms `--ease-pill`. | `aria-current` marks page or section. Highlight is `aria-hidden`, jumps under reduced motion. |
+| **Visitor shortcuts** | track in `--btn-primary-bg`, one button per audience with a chevron (turns 180deg in 260ms). Panel 21rem, radius 20px, 18px below the bar, rows 60px with icon chip, name and one line of why. In the phone menu: stacked, first, opening in place. | Native `<details>`/`<summary>`. One open at a time; Escape closes and returns focus; outside click or a choice closes. |
+| **Filter + deck** | filter: 44px pills in a track, scrolls inside itself. Deck: scroll-snap track, slide `min(46rem, 100% - 5rem)` so neighbours show at 60% opacity and scale .97; control pill with previous, counter, next. | `aria-pressed` per filter, polite status text. Arrows disabled at the ends. |
+| **Bento / well** | card: `--surface`, `--shadow-card` + inset 1px `--specular`, `--radius-lg`, padding `clamp(18px, 2.4vw, 28px)`. Well: `--well`, `--radius-md`. | |
+| **Doors** | two equal columns on the band, 24px gap, `rgba(0,32,84,.24)`, 1px `rgba(255,255,255,.28)`, `--radius-xl`, actions pushed to the bottom. One column at <= 47.5em. | |
+| **Article parts** | KPI: value over label, 2px accent top edge, 2 columns then 4. Bars: 10px, one `--accent` row, the rest `--ink-muted`. Callout: 4px left edge. Code: bar with a 44px copy button. Contents: 44px rows, 2px left edge on the current one. | KPI strip is a `<dl>`. Copy button announces "Copied". |
 
 ## 4. Behaviours as state (port these, not the DOM code)
 
@@ -82,6 +92,11 @@ Measurements are the contract; class names are not. Rename freely, keep the numb
 - **Switch**: one selected `value` per switch name, shared by every copy (context/store), `aria-pressed` derived.
 - **Glass bar**: `scrolled = scrollY > 8`, passive scroll listener.
 - **Menu**: `open` boolean; effects: focus first item on open, Escape closes + focuses toggle, link click closes, `matchMedia('(max-width: 40em)')` change to false closes. Route changes close it too (SPA routers).
+- **Sliding highlight**: position derives from `hovered ?? active`; measure `offsetLeft/Top/Width/Height`, remeasure on resize without animating, no slide on first appearance.
+- **Section spy**: `IntersectionObserver` with `rootMargin: '-40% 0px -59% 0px'`; the current section is whichever crosses that line.
+- **Bar fit**: `collapsed = bar.scrollWidth > bar.clientWidth`, measured uncollapsed on resize, language change and font load.
+- **Filter**: value in the URL query (`replaceState`), restored on load.
+- **Motion layer**: one shared `still = reducedMotion || paused`, subscribed to, not read once. Scroll progress 0..1 per section drives scenes and canvases; request frames only while the eased value differs from its target. Details in [motion.md](motion.md).
 - **Section heads**: one `IntersectionObserver`, thresholds `[0, .3]`; add `is-armed` only when JS runs and motion is allowed, so the static state is the default.
 
 ## 5. Framework mapping
@@ -104,6 +119,7 @@ Measurements are the contract; class names are not. Rename freely, keep the numb
 - [ ] Every control 44px on touch, visible focus ring, accessible name; toggles keep one name.
 - [ ] Carousel: tabs/tabpanels, roving tabindex, pauses on hover, focus, hidden tab and reduced motion, never auto-advances with reduced motion.
 - [ ] Phones: no sideways scroll, 12px floor, no ellipsis, header = brand + theme + menu, menu closes past 40em.
+- [ ] Motion: finished state without JS, with reduced motion and when paused; nothing loops without a pause; canvases stop when idle.
 - [ ] Rem fonts, em breakpoints, hover only in `(hover: hover)`.
 - [ ] Run the kit checks against the built site: `node tools/check-css.mjs <dist>`, `node tools/check-contrast.mjs --root <dist> --pages /`, `node tools/check-mobile.mjs --root <dist> --pages /`. They serve a static folder and read what the browser renders, so they work for any framework that builds to static or prerendered HTML: point `--root` at the build output (`dist/`, `out/`, `build/`). Client-only SPA routes have no file per page; check `/` or prerender the routes.
 - [ ] Then the polish, phone and section-head rules in `SKILL.md`, and the `glass-kit-audit` skill for a full review.

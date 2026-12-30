@@ -1,0 +1,155 @@
+/* qw-glass-kit · motion (optional layer, needs tokens.css and glass.css; behaviour in motion.js)
+   Rules every animation here keeps:
+   - the finished state is the default: no JS, reduced motion, html.qw-motion-paused and print all show it
+   - the script adds the "before" state (.is-armed / .is-live), never the HTML
+   - transforms and opacity only; scroll is the clock, so nothing loops
+   - the one loop (qwFlow) runs only while visible and has a pause control (WCAG 2.2.2) */
+:root {
+  --canvas-line: 0, 113, 227;      /* r, g, b: canvases mix their own alpha */
+  --canvas-dim: 110, 110, 115;
+  --canvas-marble-hi: #FFFFFF;
+  --canvas-marble-lo: #6E6E73;
+}
+[data-theme="dark"] {
+  --canvas-line: 41, 151, 255;
+  --canvas-dim: 161, 161, 166;
+  --canvas-marble-lo: #AEAEB2;
+}
+
+/* ── Staggered reveal (qwReveal) ─────────────────────────────────────── */
+.qw-reveal.is-armed {
+  opacity: 0; transform: perspective(900px) translate3d(0, 18px, -20px) rotateX(3.5deg); transform-origin: center top;
+}
+.qw-reveal.is-armed.is-in {
+  opacity: 1; transform: none;
+  transition: opacity 520ms var(--ease-out), transform 620ms var(--ease-out);
+  transition-delay: calc(var(--qw-i, 0) * 60ms);
+}
+
+/* ── Tagline that lights up word by word (qwWords) ───────────────────── */
+.qw-words { font: 600 clamp(1.625rem, 3.6vw, 2.75rem)/1.2 var(--font-display); text-align: center; text-wrap: balance; color: var(--ink); }
+.qw-words.is-armed > span { opacity: 0.28; transition: opacity 420ms var(--ease-out); }
+.qw-words.is-armed > span.is-lit { opacity: 1; }
+@media (prefers-contrast: more) { .qw-words.is-armed > span { opacity: 1; } }
+
+/* ── Depth handoff between sections (qwDepth) ────────────────────────── */
+.qw-depth { position: relative; overflow-x: clip; }
+.qw-depth.is-live::before {        /* horizon line that opens as the section arrives */
+  content: ""; position: absolute; top: 0; left: 50%; z-index: 1; width: min(88vw, 1080px); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 72%, var(--surface)) 50%, transparent);
+  opacity: var(--qw-seam-op, 0.7); transform: translateX(-50%) scaleX(var(--qw-seam, 1));
+}
+
+/* ── Micro-tilt with a light that follows the pointer (qwTilt) ───────── */
+.qw-tilt { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  .qw-tilt { transition: transform 320ms var(--ease-out); }
+  .qw-tilt::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(340px circle at var(--qw-mx, 50%) var(--qw-my, 50%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+    transition: opacity 300ms var(--ease-out);
+  }
+  .qw-tilt.is-tilting { transition: none; transform: perspective(900px) rotateX(var(--qw-rx, 0deg)) rotateY(var(--qw-ry, 0deg)) translate3d(0, -3px, 6px); }
+  .qw-tilt.is-tilting::after { opacity: 1; }
+}
+
+/* ── Bars that grow once, when seen (qwBars) ─────────────────────────── */
+.qw-bars.is-armed .qw-bar > span { transform: scaleX(0); }
+.qw-bars.is-armed.is-in .qw-bar > span { transform: none; transition: transform 850ms var(--ease-out); }
+
+/* ── Reading progress (qwProgress) ───────────────────────────────────── */
+.qw-progress { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; pointer-events: none; }
+.qw-progress > span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+/* ── Pinned scene (qwScene): always dark, in both themes ─────────────── */
+.qw-scene {
+  --bg: #050609; --surface: #14161C; --ink: #F5F5F7; --ink-secondary: #D1D1D6; --ink-muted: #A1A1A6;
+  --accent: #2997FF; --accent-ink: #2997FF; --border-strong: rgba(255, 255, 255, 0.2);
+  position: relative; background: radial-gradient(90% 80% at 72% 46%, #10192A 0%, var(--bg) 68%) var(--bg); color: var(--ink);
+}
+.qw-scene-pin { display: grid; gap: 32px; padding: 96px clamp(16px, 5vw, 80px); }
+.qw-scene-fig { width: min(100%, 60rem); margin-inline: auto; }
+.qw-scene-fig svg { display: block; width: 100%; height: auto; }
+.qw-scene h2 { margin: 0; font: 600 clamp(2rem, 1.3rem + 3vw, 3.75rem)/1.05 var(--font-display); text-wrap: balance; }
+.qw-scene-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 28px; margin: 36px 0; padding: 0; list-style: none; }
+.qw-scene-steps h3 { margin: 0 0 8px; font: 600 1.375rem/1.2 var(--font-display); }
+.qw-scene :is(.qw-scene-steps, .qw-scene-result) p { max-width: 32em; margin: 0; color: var(--ink-secondary); }
+.qw-scene .qw-scene-result .qw-big { max-width: none; margin: 0 0 10px; color: var(--accent); font: 600 clamp(2.5rem, 1.6rem + 3vw, 4.25rem)/1 var(--font-display); }
+.qw-scene [data-qw-lit] { transition: fill 300ms var(--ease-out); }
+
+.qw-scene.is-live { height: var(--qw-scene-length, 340svh); }
+.qw-scene.is-live .qw-scene-pin { position: sticky; top: 0; display: block; height: 100svh; padding-block: 0; overflow: clip; }
+.qw-scene.is-live .qw-scene-fig { position: absolute; inset: 0 0 0 38%; width: auto; }
+.qw-scene.is-live .qw-scene-fig svg { height: 100%; overflow: visible; }
+.qw-scene.is-live .qw-scene-copy { position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; padding-block: clamp(8rem, 22svh, 13rem) 3rem; box-sizing: border-box; }
+.qw-scene.is-live h2 { max-width: 9em; }
+.qw-scene.is-live :is(.qw-scene-steps, .qw-scene-result) { grid-area: 2 / 1; align-self: start; max-width: min(23rem, 30vw); margin: 32px 0 0; }
+.qw-scene.is-live .qw-scene-steps { grid-template-columns: 1fr; }
+.qw-scene.is-live .qw-scene-steps > li { grid-area: 1 / 1; }
+.qw-scene.is-live :is(.qw-scene-steps > li, .qw-scene-result) {
+  visibility: hidden; opacity: 0; translate: 0 16px;
+  transition: opacity 350ms var(--ease-out), translate 350ms var(--ease-out), visibility 0s 350ms;
+}
+.qw-scene.is-live:not(.is-done) .qw-scene-steps > li.is-on,
+.qw-scene.is-live.is-done .qw-scene-result { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 120ms, 120ms, 0s; }
+@media (max-width: 60em) {
+  .qw-scene.is-live .qw-scene-fig { inset: 42% 0 0 0; }
+  .qw-scene.is-live .qw-scene-copy { padding-block: 6.75rem 1rem; }
+  .qw-scene.is-live :is(.qw-scene-steps, .qw-scene-result) { max-width: 34rem; margin-top: 20px; }
+}
+@media (orientation: landscape) and (max-height: 32em) {
+  .qw-scene.is-live .qw-scene-copy { padding-block: 5.25rem 0.5rem; }
+  .qw-scene.is-live h2 { font-size: 1.625rem; }
+  .qw-scene.is-live .qw-scene-fig { inset: 15% 0 0 50%; }
+  .qw-scene.is-live :is(.qw-scene-steps, .qw-scene-result) { max-width: 46%; margin-top: 10px; }
+}
+
+/* ── Workflow rail (qwSteps) and its live drawing (qwFlow) ───────────── */
+.qw-steps-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.qw-steps-rail { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.qw-steps-rail button {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: var(--tap); padding: 8px 12px;
+  border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); color: var(--ink);
+  font: 600 0.875rem/1.25 var(--font-sans); text-align: left; cursor: pointer;
+  transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), background-color 240ms var(--ease-out);
+}
+.qw-steps-num { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 999px; background: var(--well); color: var(--ink-secondary); font: 600 0.75rem/1 var(--font-mono); }
+.qw-steps-rail .is-passed, .qw-steps-rail .is-current { border-color: var(--accent); }
+.qw-steps-rail .is-current { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); transform: translateY(-2px); }
+.qw-steps-rail .is-current .qw-steps-num { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.qw-steps-track { display: none; }
+@media (min-width: 60em) {
+  .qw-steps-rail { grid-template-columns: repeat(var(--qw-steps, 6), minmax(0, 1fr)); gap: 12px; }
+  .qw-steps-track { display: block; position: absolute; inset: 50% 24px auto; height: 2px; background: var(--border-strong); }
+  .qw-steps-track > span { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--qw-steps-at, 1)); transform-origin: left; transition: transform 450ms var(--ease-out); }
+}
+.qw-steps-stage { margin-top: 16px; padding: 0; overflow: hidden; }
+.qw-steps-stage canvas { display: block; width: 100%; height: 240px; }
+.qw-steps-stage .qw-steps-caption { margin: 0; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary); font-size: 0.9375rem; line-height: 1.5; min-height: 3em; max-width: none; }
+.qw-steps-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 18px; margin-top: 20px; }
+.qw-steps-cards > * { transition: opacity 280ms var(--ease-out), transform 340ms var(--ease-out), border-color 280ms var(--ease-out); }
+.qw-steps-cards.is-locked > :not(.is-focus) { opacity: 0.6; transform: scale(0.985); }
+.qw-steps-cards.is-locked > .is-focus { border-color: var(--accent); transform: translateY(-4px); }
+
+/* ── Dot emblem (qwDots) ─────────────────────────────────────────────── */
+.qw-dots { position: relative; aspect-ratio: 1; }
+.qw-dots > svg, .qw-dots > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.qw-dots > canvas { display: none; }
+.qw-dots.is-live > canvas { display: block; }
+.qw-dots.is-live > svg { visibility: hidden; }
+
+/* ── Backdrops (qwNetwork, qwCurves, qwSurface) and the climbing marble (qwClimb) ── */
+.qw-has-backdrop { position: relative; isolation: isolate; }
+.qw-backdrop { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.qw-backdrop.is-faded { mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+.qw-over-canvas { background: var(--glass-bg); }   /* cards over a live canvas; solid under Increase Contrast */
+.qw-climb { position: relative; padding-left: 44px; }
+.qw-climb > canvas { position: absolute; inset: 0 auto 0 0; width: 40px; height: 100%; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qw-steps-rail button, .qw-steps-track > span, .qw-steps-cards > *, .qw-tilt { transition: none; }
+}
+@media print {
+  .qw-reveal, .qw-words > span { opacity: 1 !important; transform: none !important; }
+  .qw-backdrop, .qw-climb > canvas, .qw-progress, .qw-steps-stage { display: none; }
+}

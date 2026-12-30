@@ -1,0 +1,11 @@
+#!/bin/sh
+# Copy to .githooks/pre-push, then once per clone: git config core.hooksPath .githooks
+# A push to main goes live, so the checks run first. Emergency only: QW_SKIP_CHECKS=1 git push ...
+[ -n "$QW_SKIP_CHECKS" ] && exit 0
+to_main=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] && to_main=1
+done
+[ "$to_main" = 1 ] || exit 0
+echo "pre-push: main goes live, running the checks..."
+npm run check && npm run check:contrast && npm run check:mobile || { echo "pre-push: a check failed, nothing was pushed"; exit 1; }

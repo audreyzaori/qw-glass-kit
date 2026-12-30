@@ -1,6 +1,6 @@
 # qw-glass-kit
 
-A small Liquid Glass / macOS-window GUI kit for plain HTML sites, extracted from [quantumwolf.org](https://quantumwolf.org). No framework, no build step: two CSS files and about 6 KB of JS.
+A small Liquid Glass / macOS-window GUI kit for plain HTML sites, extracted from [quantumwolf.org](https://quantumwolf.org). No framework, no build step: two CSS files and one small script, plus an optional motion layer.
 
 ![Demo, light theme](docs/demo-light-1200.png)
 
@@ -36,6 +36,12 @@ See [`demo/index.html`](demo/index.html) for every component (`npm run demo`, th
 
 | Component | Class |
 |---|---|
+| Segmented menu with a sliding highlight | `.qw-segnav`, `qwPill`, `qwSpy`, `qwBarFit` |
+| Shortcuts by visitor | `.qw-shortcuts` |
+| Filter pills and card deck | `.qw-filter`, `.qw-deck` |
+| Bento card, recessed well | `.qw-bento`, `.qw-well` |
+| Two doors on a colour band | `.qw-doors` |
+| Article parts | `.qw-kpis`, `.qw-bars`, `.qw-callout`, `.qw-code`, `.qw-toc`, `.qw-progress` |
 | Sticky glass header | `.qw-glass-bar` |
 | macOS window card | `.qw-window`, `.qw-titlebar`, `.qw-traffic-lights`, `.qw-live-pill`, `.qw-spec-tag` |
 | Segmented switch | `.qw-switch` |
@@ -46,6 +52,25 @@ See [`demo/index.html`](demo/index.html) for every component (`npm run demo`, th
 | Colour band | `.qw-color-band` |
 | Round glass button | `.qw-arrow` |
 | Footer | `.qw-footer` |
+
+## Motion (optional)
+
+![Pinned scene](docs/demo-motion-scene.png)
+
+Add `src/motion.css` and `src/motion.js` for scroll and canvas animation. Demo: [`demo/motion.html`](demo/motion.html).
+
+| Animation | Call |
+|---|---|
+| Figure that assembles while the section is pinned | `qwScene` |
+| Workflow rail with a live pipeline drawing | `qwSteps`, `qwFlow` |
+| Sentence that lights up word by word | `qwWords` |
+| Staggered cards, growing bars, reading progress | `qwReveal`, `qwBars`, `qwProgress` |
+| Depth between sections, tilt under the pointer | `qwDepth`, `qwTilt` |
+| Emblem made of dots | `qwDots` |
+| Backdrops: explored network, learning curves, cost surface, climbed timeline | `qwNetwork`, `qwCurves`, `qwSurface`, `qwClimb` |
+| Pause all motion, remembered | `qwMotionToggle` |
+
+Everything shows its finished state without JavaScript, with reduced motion, when paused and in print. Scroll is the clock, so nothing loops except the pipeline drawing, which has a pause.
 
 ## Phones: horizontal to vertical
 
@@ -73,8 +98,8 @@ The kit is built wide-first but every component has a phone form, checked at 320
 
 ```bash
 npm install            # playwright-core, for the browser checks and tests
-npm test               # unit tests: checker server, lint rules, hook, carousel, switch, theme
-npm run check          # interface lint: px fonts, px breakpoints, bare :hover, i18n parity
+npm test               # unit tests: checks, hooks, components, motion
+npm run check          # interface lint: px fonts, 12px floor, px breakpoints, bare :hover, i18n parity
 npm run check:contrast # WCAG text contrast as painted, light/dark/Increase Contrast
 npm run check:mobile   # phones portrait + landscape: overflow, 12px text, 44px touch, no ellipsis cuts
 ```
@@ -83,7 +108,9 @@ npm run check:mobile   # phones portrait + landscape: overflow, 12px text, 44px 
 
 ## Claude Code
 
-`.claude/` ships a `glass-kit` skill with the rules above and a PostToolUse hook that runs the interface lint after every edit, so an agent working in a project that uses the kit keeps to them. The skill also carries `recreate.md`, a framework-agnostic spec (tokens, measurements, ARIA, behaviours, React/Vue/Svelte/Angular/Tailwind/native mapping) for rebuilding the GUI outside plain HTML. A second skill, `glass-kit-audit`, audits a whole site against those rules (checks, screenshots, ranked findings) and turns the result into a fix plan.
+`.claude/` ships a `glass-kit` skill with the rules above and hooks that run the interface lint after every edit, ask before anything goes live (`.claude/release-guard.json`) and protect generated files, so an agent working in a project that uses the kit keeps to them. The skill also carries `recreate.md`, a framework-agnostic spec (tokens, measurements, ARIA, behaviours, React/Vue/Svelte/Angular/Tailwind/native mapping) for rebuilding the GUI outside plain HTML. A second skill, `glass-kit-audit`, audits a whole site against those rules (checks, screenshots, ranked findings) and turns the result into a fix plan.
+
+`templates/` has a git pre-push hook and a GitHub Actions workflow (checks and a preview link on each PR, deploy from main) to copy into a site.
 
 ## License
 
