@@ -27,7 +27,7 @@ Report each command and its result. A check that cannot run (no Chrome, set `CHR
 
 ## 4. Look at the rendered pages
 
-Screenshots at 1200px light, 1200px dark, 1200px with Increase Contrast, 390px portrait and 844x390 landscape with the menu open. Visual claims need a screenshot; code claims need `file:line`.
+Screenshots at 1200px light, 1200px dark, 1200px with Increase Contrast, 390px portrait and 844x390 landscape with the menu open. The checks run with reduced motion, so also scroll once with motion on, one screenshot per screen. Visual claims need a screenshot; code claims need `file:line`.
 
 ## 5. Review, in this order
 
@@ -39,7 +39,8 @@ Foundations first, so polish does not hide a blocker:
 4. **Typography**: rem sizes, 12px floor, measure 62-70ch, `text-wrap`.
 5. **Colour and glass**: tokens only, `-ink` tokens for small coloured text, glass opacity >= 0.84, solid under `prefers-contrast` and `prefers-reduced-transparency`.
 6. **Polish**: the glass-kit Polish list (equal padding, centred controls, one-line title bars, pill selectors, text paired with an anchor).
-7. **Motion**: purpose, duration, pauses (WCAG 2.2.2).
+7. **Motion**: purpose, duration, pauses (WCAG 2.2.2), and the contract in the glass-kit `motion.md`: load each page with JavaScript off, with reduced motion and with the pause on, and list anything that stays hidden or keeps moving.
+8. **Page story**: the glass-kit "Pages: what goes where" rules. Does each case open with the visitor's problem, do counts agree between pages, can each audience reach its own path from the bar?
 
 If the `interfaces` plugin is installed (`npx skills add jakubkrehel/skills`, or the `interfaces@interfaces` plugin), run `better-interface` for the cross-discipline pass and merge its findings here. If it is not, say which domains got only the glass-kit pass.
 

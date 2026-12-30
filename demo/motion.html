@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qw-glass-kit motion demo</title>
+<script>/* before paint: no theme flash */try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/glass.css">
+<link rel="stylesheet" href="../src/motion.css">
+<style>
+  html { scroll-padding-top: 88px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.65 var(--font-sans); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+  .section { padding: clamp(64px, 9vw, 112px) 0; }
+  .section:nth-of-type(even) { background: var(--surface); }
+  h1, .section h2 { font: 600 clamp(1.75rem, 1.2rem + 2.4vw, 3rem)/1.1 var(--font-display); text-wrap: balance; margin: 0 0 12px; }
+  h3 { font: 600 1.25rem/1.25 var(--font-display); margin: 0 0 8px; }
+  .section p { max-width: 62ch; margin: 0; color: var(--ink-secondary); text-wrap: pretty; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 40px; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 18px; margin-top: 28px; }
+  .tall { min-height: 36rem; }
+  .controls { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; gap: 8px; }
+  .controls button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .climb-list { display: grid; gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .qw-dots { color: var(--ink); }
+  .qw-scene-fig svg text { fill: #F5F5F7; font: 600 15px var(--font-sans); text-anchor: middle; }
+  .face { fill: #26262C; } .top { fill: #3A3A42; } .side { fill: #17171B; }
+  .is-lit .face { fill: #0B4F94; } .is-lit .top { fill: #2A7CC9; }
+  .wire { fill: none; stroke: #2997FF; stroke-width: 3; stroke-linecap: round; }
+  @media (max-width: 47.5em) { .hero { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body class="qw-kit">
+<a class="qw-sr-only qw-focus" href="#main">Skip to content</a>
+<div class="qw-progress" aria-hidden="true"><span></span></div>
+<div class="controls"><button type="button" class="qw-btn qw-btn-secondary" data-motion-toggle aria-pressed="false">Pause motion</button><button type="button" class="qw-arrow" data-theme-toggle><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /></svg></button></div>
+<main id="main">
+  <section class="section"><div class="wrap hero">
+    <div><h1>Motion that waits for you.</h1><p>Scroll is the clock. Nothing loops behind your back, and the finished picture is always there without JavaScript, with reduced motion or on paper.</p><div class="row" style="margin-top:24px"><a class="qw-btn qw-btn-primary" href="index.html">Back to the components</a></div></div>
+    <div class="qw-dots" aria-hidden="true" data-dots><svg viewBox="0 0 512 512"><path data-qw-dots="fill" fill="currentColor" fill-rule="evenodd" d="M256 96 400 176V336L256 416 112 336V176ZM256 168 176 212V300L256 344 336 300V212Z"/><path data-qw-dots="line" fill="none" stroke="var(--accent)" stroke-width="4" d="M40 330C120 470 420 350 474 190C500 100 360 90 256 150"/></svg></div>
+  </div></section>
+
+  <section class="qw-scene" aria-labelledby="h-scene" data-scene><div class="qw-scene-pin">
+    <div class="qw-scene-fig"><svg viewBox="0 0 620 400" role="img" aria-label="Four files pass a check and feed one report"><path class="wire" data-qw-draw="0.24" d="M158 200H238"/><path class="wire" data-qw-draw="0.5" d="M338 200H418"/><g data-qw-at="-0.16" data-qw-lit="0"><path class="top" d="M48 92l18 -18h92l-18 18z"/><path class="side" d="M140 92l18 -18v38l-18 18z"/><rect class="face" x="48" y="92" width="92" height="38"/><text x="94.0" y="116.0">File 1</text></g><g data-qw-at="-0.125" data-qw-lit="0"><path class="top" d="M48 150l18 -18h92l-18 18z"/><path class="side" d="M140 150l18 -18v38l-18 18z"/><rect class="face" x="48" y="150" width="92" height="38"/><text x="94.0" y="174.0">File 2</text></g><g data-qw-at="-0.09" data-qw-lit="0"><path class="top" d="M48 208l18 -18h92l-18 18z"/><path class="side" d="M140 208l18 -18v38l-18 18z"/><rect class="face" x="48" y="208" width="92" height="38"/><text x="94.0" y="232.0">File 3</text></g><g data-qw-at="-0.055" data-qw-lit="0"><path class="top" d="M48 266l18 -18h92l-18 18z"/><path class="side" d="M140 266l18 -18v38l-18 18z"/><rect class="face" x="48" y="266" width="92" height="38"/><text x="94.0" y="290.0">File 4</text></g><g data-qw-at="0.27" data-qw-lit="1"><path class="top" d="M240 160l18 -18h80l-18 18z"/><path class="side" d="M320 160l18 -18v80l-18 18z"/><rect class="face" x="240" y="160" width="80" height="80"/><text x="280.0" y="205.0">Check</text></g><g data-qw-at="0.55" data-qw-lit="2"><path class="top" d="M420 130l18 -18h130l-18 18z"/><path class="side" d="M550 130l18 -18v140l-18 18z"/><rect class="face" x="420" y="130" width="130" height="140"/><text x="485.0" y="205.0">Report</text></g></svg></div>
+    <div class="qw-scene-copy"><h2 id="h-scene">Your report takes all week.</h2>
+      <ol class="qw-scene-steps" role="list"><li data-qw-step="0"><h3>Four files arrive</h3><p>Everything lands in one place.</p></li><li data-qw-step="0.25"><h3>One check for all</h3><p>Bad rows stop here, with a reason.</p></li><li data-qw-step="0.52"><h3>One report comes out</h3><p>Built the same way every time.</p></li></ol>
+      <div class="qw-scene-result"><p class="qw-big">9 steps to 3</p><p>Example figure: open with the problem, end with one number.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap"><p class="qw-words" data-words>Say one thing, let it light up word by word, and be done before the reader gets there.</p></div></section>
+
+  <section class="section qw-depth" data-depth aria-labelledby="h-flow"><div class="wrap qw-depth-inner">
+    <div data-steps>
+      <div class="qw-steps-head"><h2 id="h-flow">A workflow you can walk through</h2><div class="qw-dock"><button type="button" class="qw-dock-toggle" data-qw-autoplay aria-pressed="true">Auto-advance</button><button type="button" class="qw-dock-toggle" data-qw-stage-all aria-pressed="true">All stages</button></div></div>
+      <ol class="qw-steps-rail" role="list"><li class="qw-steps-track" aria-hidden="true"><span></span></li>
+          <li><button type="button" data-qw-stage data-qw-caption="Files arrive messy. A gate checks every row and sends the bad ones back."><span class="qw-steps-num" aria-hidden="true">1</span>Ingest</button></li>
+          <li><button type="button" data-qw-stage data-qw-caption="The clean rows feed one model with one owner."><span class="qw-steps-num" aria-hidden="true">2</span>Model</button></li>
+          <li><button type="button" data-qw-stage data-qw-caption="Each team gets its own view of the same numbers."><span class="qw-steps-num" aria-hidden="true">3</span>Route</button></li>
+          <li><button type="button" data-qw-stage data-qw-caption="Code, config and data move together, and can roll back."><span class="qw-steps-num" aria-hidden="true">4</span>Ship</button></li>
+          <li><button type="button" data-qw-stage data-qw-caption="One chart answers the question the meeting is about."><span class="qw-steps-num" aria-hidden="true">5</span>Decide</button></li>
+          <li><button type="button" data-qw-stage data-qw-caption="Checks run on every change, not once a year."><span class="qw-steps-num" aria-hidden="true">6</span>Harden</button></li>
+      </ol>
+      <div class="qw-well qw-steps-stage"><canvas aria-hidden="true" data-flow></canvas><p class="qw-steps-caption"></p></div>
+      <div class="qw-steps-cards"><div class="qw-bento"><h3>Ingest</h3><p>Files arrive messy. A gate checks every row and sends the bad ones back.</p></div><div class="qw-bento"><h3>Model</h3><p>The clean rows feed one model with one owner.</p></div><div class="qw-bento"><h3>Route</h3><p>Each team gets its own view of the same numbers.</p></div><div class="qw-bento"><h3>Ship</h3><p>Code, config and data move together, and can roll back.</p></div><div class="qw-bento"><h3>Decide</h3><p>One chart answers the question the meeting is about.</p></div><div class="qw-bento"><h3>Harden</h3><p>Checks run on every change, not once a year.</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="section qw-depth" data-depth aria-labelledby="h-cards"><div class="wrap qw-depth-inner"><h2 id="h-cards">Cards that enter in turn and lean to the pointer</h2>
+    <div class="grid"><div class="qw-reveal"><div class="qw-bento qw-tilt"><h3>Reveal</h3><p>60 ms apart, five steps at most.</p></div></div><div class="qw-reveal"><div class="qw-bento qw-tilt"><h3>Tilt</h3><p>Under three degrees, mouse only.</p></div></div><div class="qw-reveal"><div class="qw-bento qw-tilt"><h3>Depth</h3><p>Sections are flat while you read them.</p></div></div></div>
+  </div></section>
+
+  <section class="section tall qw-has-backdrop" data-network aria-labelledby="h-net"><canvas class="qw-backdrop is-faded" aria-hidden="true"></canvas><div class="wrap"><h2 id="h-net" data-qw-clear style="width:fit-content">Backdrop: a search</h2><div class="grid" style="margin-top:14rem"><div class="qw-bento qw-over-canvas"><h3>Glass over a live canvas</h3><p>Solid when the system asks for more contrast.</p></div></div></div></section>
+  <section class="section tall qw-has-backdrop" data-surface aria-labelledby="h-surf"><canvas class="qw-backdrop is-faded" aria-hidden="true"></canvas><div class="wrap"><div class="qw-bento qw-over-canvas" style="width:fit-content"><h2 id="h-surf">Backdrop: an optimum</h2><p>Stuck in the shallow valley, then out of it.</p></div></div></section>
+  <section class="section tall qw-has-backdrop" data-curves aria-labelledby="h-climb"><canvas class="qw-backdrop is-faded" aria-hidden="true"></canvas><div class="wrap"><h2 id="h-climb">A timeline climbed from the oldest step</h2>
+    <div class="qw-climb"><ol class="climb-list" role="list" data-climb><li class="qw-bento qw-over-canvas"><h3>Newest</h3><p>The marble ends here.</p></li><li class="qw-bento qw-over-canvas"><h3>Middle</h3><p>Each node fills as it is passed.</p></li><li class="qw-bento qw-over-canvas"><h3>Oldest</h3><p>The climb starts below this one.</p></li></ol></div>
+  </div></section>
+</main>
+<script src="../src/glass.js"></script>
+<script src="../src/motion.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const m = window.qwMotion;
+  m.qwMotionToggle($('[data-motion-toggle]'));               // first, so a saved pause applies to everything below
+  window.qwGlassKit.qwTheme($('[data-theme-toggle]'));
+  m.qwProgress($('.qw-progress'), $('#main'));
+  m.qwDots($('[data-dots]'));
+  m.qwScene($('[data-scene]'), { shots: [[0, 160, 190, 340], [0.2, 160, 190, 340], [0.36, 225, 200, 430], [0.5, 225, 200, 430], [0.7, 310, 200, 640], [1, 310, 200, 640]] });
+  m.qwWords($('[data-words]'));
+  m.qwDepth('[data-depth]');
+  const steps = m.qwSteps($('[data-steps]'));
+  m.qwFlow($('[data-flow]'), steps, { stages: [{"label": "Ingest", "glyph": "gate"}, {"label": "Model", "glyph": "curve"}, {"label": "Route", "glyph": "fan"}, {"label": "Ship", "glyph": "stack"}, {"label": "Decide", "glyph": "bars"}, {"label": "Harden", "glyph": "shield"}] });
+  m.qwReveal();
+  m.qwTilt('.qw-tilt');
+  m.qwNetwork($('[data-network]'));
+  m.qwSurface($('[data-surface]'));
+  m.qwCurves($('[data-curves]'));
+  m.qwClimb($('[data-climb]'));
+</script>
+</body>
+</html>

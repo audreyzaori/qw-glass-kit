@@ -1,19 +1,20 @@
 {
   "name": "qw-glass-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A small Liquid Glass / macOS-window GUI kit for static sites, with contrast and interface checks and Claude Code hooks and skills.",
   "license": "MIT",
   "private": false,
   "files": [
     "src",
     "tools",
-    "demo"
+    "demo",
+    "templates"
   ],
   "scripts": {
     "check": "node tools/check-css.mjs .",
-    "check:contrast": "node tools/check-contrast.mjs --root . --pages /demo/",
+    "check:contrast": "node tools/check-contrast.mjs --root . --pages /demo/,/demo/motion.html",
     "demo": "python -m http.server 8000",
-    "check:mobile": "node tools/check-mobile.mjs --root . --pages /demo/",
+    "check:mobile": "node tools/check-mobile.mjs --root . --pages /demo/,/demo/motion.html",
     "test": "node --test \"test/*.test.mjs\""
   },
   "devDependencies": {

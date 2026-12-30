@@ -67,7 +67,10 @@
   .qw-menu-toggle { display: inline-grid; }
   .qw-bar-wide { display: none !important; }  /* nav and switches that move into the menu on phones */
 }
-@media (min-width: 40.0625em) { .qw-menu { display: none !important; } }
+@media (min-width: 40.0625em) { html:not(.qw-bar-collapsed) :is(.qw-menu, .qw-menu-toggle) { display: none !important; } }
+/* qwBarFit: the content does not fit on one row, so the bar behaves as on a phone. */
+html.qw-bar-collapsed .qw-menu-toggle { display: inline-grid; }
+html.qw-bar-collapsed .qw-bar-wide { display: none !important; }
 
 /* ── Window (macOS-style card) ───────────────────────────────────────── */
 .qw-window {
@@ -194,7 +197,7 @@
   overflow: hidden;
   padding: 48px 52px;
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, #0066CC 0%, #5856D6 100%); /* white text >= 5.1:1 end to end */
+  background: linear-gradient(135deg, #004A99 0%, #0066CC 100%); /* accent family only; white text >= 5.5:1 end to end */
   color: #FFFFFF;
 }
 .qw-color-band p { color: rgba(255, 255, 255, 0.95); }
@@ -388,3 +391,152 @@ html.qw-theme-switching *::after { transition: none !important; }
 /* Section label: number chip in page order + sentence-case words. */
 .qw-sh-label { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 600; color: var(--accent-ink); }
 .qw-sh-label .qw-sh-num { padding: 2px 9px; border-radius: 999px; background: var(--accent-tint); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; font-weight: 500; }
+
+/* ══ Added from quantumwolf.org, December 2026 ══════════════════════════════ */
+
+/* ── Sliding highlight (qwPill) ──────────────────────────────────────── */
+.qw-has-pill { position: relative; }
+.qw-pill {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+  border-radius: var(--radius-pill); background: var(--pill-bg); box-shadow: var(--pill-shadow);
+  transition: transform 420ms var(--ease-pill), width 420ms var(--ease-pill), opacity 200ms var(--ease-out);
+}
+.qw-has-pill :is(a, button, summary) { position: relative; z-index: 1; }
+.qw-switch.qw-has-pill button[aria-pressed="true"] { background: none; box-shadow: none; }
+@media (forced-colors: active) { .qw-pill { border: 2px solid Highlight; } }
+
+/* ── Segmented menu: the bar's nav as one track with a pill ──────────── */
+.qw-segnav { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--pill-track); }
+.qw-segnav a { min-height: 38px; padding: 0 14px; border-radius: var(--radius-pill); color: var(--ink-secondary); font: 500 0.9375rem/1 var(--font-display); white-space: nowrap; text-decoration: none; }
+.qw-segnav a[aria-current] { color: var(--ink); }
+.qw-segnav:not(.qw-has-pill) a[aria-current] { background: var(--pill-bg); }  /* no JS */
+.qw-segnav a::after { content: ""; position: absolute; inset: -3px 0; }       /* 44px hit area in a 44px track */
+
+/* ── Visitor shortcuts: one <details> per kind of visitor ────────────── */
+.qw-shortcuts { position: relative; display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--btn-primary-bg); }
+.qw-shortcuts summary {
+  position: relative; display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 12px 0 14px;
+  border-radius: var(--radius-pill); color: var(--btn-primary-fg); font: 600 0.9375rem/1 var(--font-display);
+  white-space: nowrap; cursor: pointer; list-style: none;
+}
+.qw-shortcuts summary::-webkit-details-marker { display: none; }
+.qw-shortcuts summary::after { content: ""; position: absolute; inset: -3px 0; }
+.qw-shortcuts .qw-pill { background: rgba(0, 0, 0, 0.22); box-shadow: none; }
+.qw-chev { width: 14px; height: 14px; transition: rotate 260ms var(--ease-out); }
+details[open] > summary .qw-chev { rotate: 180deg; }
+.qw-shortcuts-panel { margin: 0; padding: 8px; list-style: none; }
+.qw-glass-bar .qw-shortcuts-panel {
+  position: absolute; top: calc(100% + 18px); right: 0; width: 21rem; max-width: 90vw;
+  border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-glass);
+  transform-origin: top center; animation: qw-panel-in 260ms var(--ease-out);
+}
+@keyframes qw-panel-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.qw-shortcuts-panel a, .qw-glass-bar .qw-shortcuts-panel a {
+  display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 60px; padding: 8px 12px;
+  border-radius: 14px; color: var(--ink); text-decoration: none;
+}
+.qw-shortcuts-panel a > span { display: grid; gap: 2px; font-weight: 600; line-height: 1.3; }
+.qw-shortcuts-panel small { color: var(--ink-secondary); font-size: 0.875rem; font-weight: 400; }
+@media (hover: hover) { .qw-shortcuts-panel a:hover { background: var(--pill-track); } }
+/* In the phone menu the same groups come first and open in place. */
+.qw-menu .qw-shortcuts { display: grid; gap: 8px; margin-bottom: 10px; padding: 0; border-radius: 0; background: none; }
+.qw-menu .qw-shortcuts details { border-radius: 16px; background: var(--pill-track); }
+.qw-menu .qw-shortcuts summary { justify-content: space-between; min-height: 48px; padding-inline: 16px; color: var(--ink); }
+
+/* ── Menu button morph and staggered entrance ────────────────────────── */
+.qw-menu-bars line { transform-box: fill-box; transform-origin: center; transition: transform var(--duration-med) var(--ease-out), opacity var(--duration-fast) var(--ease-out); }
+[aria-expanded="true"] > .qw-menu-bars line:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+[aria-expanded="true"] > .qw-menu-bars line:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+[aria-expanded="true"] > .qw-menu-bars line:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+@keyframes qw-item-in { from { opacity: 0; transform: translateY(24px); } }
+.qw-menu:not([hidden]) .qw-menu-list li { animation: qw-item-in 320ms var(--ease-out) backwards; }
+.qw-menu-list li:nth-child(2) { animation-delay: 50ms !important; }
+.qw-menu-list li:nth-child(3) { animation-delay: 100ms !important; }
+.qw-menu-list li:nth-child(4) { animation-delay: 150ms !important; }
+.qw-menu-list li:nth-child(5) { animation-delay: 200ms !important; }
+.qw-menu-list li:nth-child(n + 6) { animation-delay: 250ms !important; }
+
+/* Every control answers a press. */
+:is(.qw-btn, .qw-arrow, .qw-filter button, .qw-steps-rail button):active { transform: scale(0.98); }
+
+/* ── Bento card and well ─────────────────────────────────────────────── */
+.qw-bento {
+  min-width: 0; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-card), inset 0 1px 0 var(--specular);
+}
+.qw-well { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--well); color: var(--ink); }
+
+/* ── Two doors on a colour band: equal cards, one per kind of visitor ── */
+.qw-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+.qw-door { display: flex; flex-direction: column; padding: clamp(20px, 3vw, 36px); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: var(--radius-xl); background: rgba(0, 32, 84, 0.24); }
+.qw-door :is(h2, h3) { margin: 0 0 8px; font: 600 1.375rem/1.2 var(--font-display); }
+.qw-door-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 24px; }
+@media (max-width: 47.5em) { .qw-doors { grid-template-columns: minmax(0, 1fr); } .qw-door-actions .qw-btn { flex: 1 1 100%; } }
+
+/* ── Filter pills ────────────────────────────────────────────────────── */
+.qw-filter { display: inline-flex; max-width: 100%; padding: 3px; border-radius: var(--radius-pill); background: var(--pill-track); overflow-x: auto; scrollbar-width: none; }
+.qw-filter button { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: var(--tap); padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-secondary); font: 600 0.875rem/1 var(--font-display); white-space: nowrap; cursor: pointer; }
+.qw-filter button[aria-pressed="true"] { color: var(--ink); }
+.qw-filter:not(.qw-has-pill) button[aria-pressed="true"] { background: var(--pill-bg); }
+.qw-filter svg { width: 16px; height: 16px; }
+@keyframes qw-filter-in { from { opacity: 0; transform: translateY(12px); } }
+.is-filter-enter { animation: qw-filter-in 360ms var(--ease-out) backwards; animation-delay: calc(var(--qw-i, 0) * 45ms); }
+
+/* ── Deck: everything in one carousel, neighbours showing at both sides ─ */
+.qw-deck { --qw-slide: min(46rem, 100% - 5rem); }
+.qw-deck-track {
+  position: relative; display: flex; gap: 20px; margin: 0; padding: 16px calc((100% - var(--qw-slide)) / 2) 24px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.qw-deck-track::-webkit-scrollbar { display: none; }
+.qw-deck-track > * { flex: 0 0 100%; scroll-snap-align: center; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.qw-deck-track > [hidden] { display: none; }
+.qw-deck-track > :not(.is-active) { opacity: 0.6; transform: scale(0.97); }
+.qw-deck-fig { display: grid; place-items: center; aspect-ratio: 620 / 400; }
+.qw-deck-fig img { display: block; width: 100%; height: auto; }
+.qw-deck-in { animation: qw-fade 400ms var(--ease-out); }
+@keyframes qw-fade { from { opacity: 0; } }
+/* One control pill, centred: previous, counter, next. */
+.qw-deck-bar { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 auto; padding: 5px; border: 1px solid var(--glass-border); border-radius: var(--radius-pill); background: var(--glass-bg); box-shadow: var(--shadow-glass); }
+.qw-deck-bar .qw-arrow { border-color: transparent; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.qw-deck-bar .qw-arrow:disabled { color: var(--ink-muted); opacity: 0.5; cursor: default; }
+.qw-deck-count { min-width: 4.5em; text-align: center; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+@media (max-width: 47.5em) { .qw-deck { --qw-slide: calc(100% - 3.5rem); } .qw-deck-track { gap: 12px; } }
+
+/* ── Article parts: KPI strip, bars, callout, code, contents, progress ── */
+.qw-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+@media (min-width: 47.5em) { .qw-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.qw-kpi { display: flex; flex-direction: column; gap: 4px; padding: 16px 14px 14px; border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-md); background: var(--surface); }
+.qw-kpi dt { order: 2; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--ink-secondary); }
+.qw-kpi dd { order: 1; margin: 0; font: 700 1.5rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.qw-bars { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.qw-bars li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 0.875rem; color: var(--ink-secondary); }
+.qw-bars b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.qw-bars .is-highlight { font-weight: 600; color: var(--ink); }
+.qw-bars .is-highlight b { color: var(--accent-ink); }
+.qw-bar { grid-column: 1 / -1; height: 10px; border-radius: 999px; background: var(--well); border: 1px solid var(--border); overflow: hidden; }
+.qw-bar > span { display: block; width: var(--qw-pct, 0%); height: 100%; border-radius: inherit; background: var(--ink-muted); transform-origin: left; }
+.is-highlight .qw-bar > span { background: var(--accent); }
+
+.qw-callout { padding: 16px 20px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); background: var(--surface-subtle); }
+.qw-callout > strong { display: block; margin-bottom: 4px; color: var(--accent-ink); }
+.qw-callout.is-warn { border-left-color: var(--signal); }
+.qw-callout.is-warn > strong { color: var(--signal-ink); }
+
+.qw-code { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--well); overflow: hidden; }
+.qw-code-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--border); background: var(--surface); font-size: 0.8125rem; color: var(--ink-muted); }
+.qw-code-bar button { min-width: 72px; min-height: var(--tap); padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-subtle); color: var(--ink); font: 600 0.8125rem/1 var(--font-sans); cursor: pointer; }
+.qw-code-bar button.is-copied { border-color: var(--accent); color: var(--accent-ink); }
+.qw-code pre { margin: 0; padding: 16px; overflow-x: auto; font: 400 0.875rem/1.6 var(--font-mono); color: var(--ink); }
+
+.qw-toc { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.qw-toc a { display: flex; align-items: center; min-height: var(--tap); padding: 0 12px; border-left: 2px solid transparent; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--ink-secondary); font-size: 0.875rem; line-height: 1.35; text-decoration: none; transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+.qw-toc a[aria-current] { border-left-color: var(--accent); background: var(--pill-track); color: var(--ink); font-weight: 600; }
+
+@media (pointer: coarse) { .qw-segnav a, .qw-shortcuts summary { min-height: var(--tap); } }
+@media (prefers-reduced-motion: reduce) {
+  .qw-pill, .qw-chev, .qw-menu-bars line, .qw-deck-track > * { transition: none; }
+  .qw-glass-bar .qw-shortcuts-panel, .qw-menu:not([hidden]) .qw-menu-list li, .is-filter-enter, .qw-deck-in { animation: none; }
+  :is(.qw-btn, .qw-arrow, .qw-filter button, .qw-steps-rail button):active { transform: none; }
+}
